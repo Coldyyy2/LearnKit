@@ -6,7 +6,7 @@
 
 **A learning app for kids aged 4–10, with a buddy that hatches, grows and evolves as they learn.**
 
-10 activities · 10 levels each · adaptive difficulty · read-aloud · works offline · no accounts, no ads, no tracking
+🇬🇧 English · 🇵🇱 Polski — 11 activities · 10 levels each · adaptive difficulty · read-aloud · works offline · no accounts, no ads, no tracking
 
 <img src="docs/screenshots/home.png" alt="LearnKit home screen with the learning buddy, daily treasure, daily challenge and activity cards" width="860">
 
@@ -17,9 +17,11 @@
 ## 📚 Contents
 
 - [Quick start](#-quick-start)
+- [English & Polish](#-languages-english-and-polish)
 - [Activities](#-activities)
 - [The learning buddy](#-the-learning-buddy)
 - [Adaptive difficulty & mistakes](#-adaptive-difficulty--mistakes)
+- [Lightning Round & Daily Quests](#-lightning-round-and-daily-quests)
 - [Rewards](#-rewards)
 - [Grown-up Zone](#-grown-up-zone)
 - [On phones & tablets](#-on-phones--tablets)
@@ -45,6 +47,33 @@ You can also double-click `index.html`, since everything works from `file://`. T
 
 ---
 
+## 🌍 Languages: English and Polish
+
+The whole app can be switched between **English and Polish** with one tap. The switch is on the welcome screen, on the first setup screen, and in the Grown-up Zone. On first launch, LearnKit picks Polish automatically if the device is set to Polish.
+
+Polish is fully localized, not machine-translated:
+
+- **Menus and the buddy's speech:** all menus, the buddy's chatter, the badges and the shop are in Polish. The text is written **gender-neutrally**, so it works for every child.
+- **Spelling:** a separate Polish word list uses real Polish letters (**ą ć ę ł ń ó ś ź ż**) on the letter tiles.
+- **Words:** Polish rhymes (*kot – płot*, *lody – schody*), opposites, synonyms, plurals, vowels (incl. **ą, ę, ó, y**) and Polish alphabetical order.
+- **Clock:** Polish clock phrases: *„wpół do czwartej”*, *„kwadrans po siódmej”*, *„za kwadrans ósma”*.
+- **Grammar:** correct Polish plurals (*1 dzień · 3 dni*, *2 grupy · 5 grup*, *2 monety · 12 monet*).
+- **Brain Quiz:** a Polish quiz bank with local questions (the capital of Poland, the Vistula river, the eagle on the national emblem).
+- **Read-aloud:** uses a Polish voice when one is installed on the device.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/pl-home.png" alt="Polish home screen"><br><sub>Home screen in Polish</sub></td>
+    <td width="50%"><img src="docs/screenshots/pl-spelling.png" alt="Polish spelling with Polish letters"><br><sub><b>Ułóż Słowo!</b> uses Polish words and letters</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/pl-clock-explain.png" alt="Polish clock explanation"><br><sub>Explanations in natural Polish: „wpół do szóstej”</sub></td>
+    <td align="center"><img src="docs/screenshots/pl-phone-words.png" width="220" alt="Polish word wizard on a phone"><br><sub><b>Czarodziej Słów</b> on a phone</sub></td>
+  </tr>
+</table>
+
+---
+
 ## 🎮 Activities
 
 The first time a child opens the app, they type their name, pick their age, and choose a buddy (six animals in eight colours) that starts life as an egg.
@@ -60,8 +89,9 @@ The first time a child opens the app, they type their name, pick their age, and 
 | 🧩 | **Pattern Party** | Colour & shape patterns → skip counting → doubling & zig-zags → square numbers & Fibonacci |
 | ⏰ | **Clock Quest** | A real analog clock: o'clock → half past → quarters → 5-minute times → "what time in 30 minutes?" |
 | 🔷 | **Shapes & Colors** | Colours, 2D shapes, counting sides & corners, colour mixing, 3D shapes |
-| 🧠 | **Brain Quiz** | 70 science, animal, space & world questions in three age bands |
+| 🧠 | **Brain Quiz** | 70+ science, animal, space & world questions per language, in three age bands |
 | 🃏 | **Memory Match** | Flip cards: same pictures → picture ↔ word → sum ↔ answer |
+| ⚡ | **Lightning Round** | 60-second speed challenge mixing questions from every game, at the child's own levels |
 | 🎨 | **Art Studio** | Brush, rainbow brush, stamps, paint bucket, eraser, undo, letter tracing, save as PNG |
 
 <table>
@@ -84,6 +114,8 @@ The first time a child opens the app, they type their name, pick their age, and 
 ---
 
 ## 🐣 The learning buddy
+
+The buddies are drawn as **glossy 3D cartoon toys**. They have gradient shading, outlines, highlights and soft shadows, and they blink, breathe and wag their tails. The rest of the app uses the same chunky 3D style: raised plastic buttons, extruded shapes, a glossy clock and icon "bubbles".
 
 - **Hatching:** the buddy starts as an **egg that hatches after the first lesson**.
 - **Growing up:** it then grows: **Baby → Kid** (Lv 5) **→ Grown-up** (Lv 10) **→ Legendary** (Lv 15, with a glowing aura and sparkles).
@@ -115,11 +147,26 @@ The first time a child opens the app, they type their name, pick their age, and 
 
 ---
 
+## ⚡ Lightning Round and Daily Quests
+
+**Lightning Round:** a 3-2-1 countdown, then **60 seconds** of quick-fire questions from every game, each at the child's own level. A countdown ring shows the time left, and there's a score counter, a personal best, stars and coins. Scoring 15 earns the *Speedster* badge.
+
+**Daily Quests:** three small goals each day, for example *"Answer 15 questions right"*, *"Play a Lightning Round"* or *"Feed your buddy"*. Each completed quest pays coins. Finishing all three opens a **bonus chest** and earns the *Quest Master* badge.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/lightning.png" alt="Lightning Round"><br><sub>⚡ Lightning Round with countdown ring and score</sub></td>
+    <td width="50%"><img src="docs/screenshots/quests.png" alt="Daily quests"><br><sub>🗺️ Daily Quests with progress bars and rewards</sub></td>
+  </tr>
+</table>
+
+---
+
 ## 🏆 Rewards
 
 - **Earning:** 🪙 coins, ⭐ stars and 🔥 answer streaks.
 - **Daily:** a 🎁 daily treasure chest and a 🎯 **daily challenge** worth double coins.
-- **Badges:** 24 collectable badges.
+- **Badges:** 27 collectable badges, including *Bilingual* for finishing lessons in both languages.
 - **Celebrations:** confetti and cheerful sound effects (made in the browser, so there are no audio files).
 
 <table>
@@ -138,7 +185,7 @@ A multiplication question keeps kids out. Inside:
 - **Last 7 days** of learning time, plus accuracy, level and time spent for each activity.
 - **Insights:** strengths and topics that need practice.
 - **Manual level control** for any activity.
-- **Settings:** sound, voice, read-aloud, automatic difficulty and age group.
+- **Settings:** language (English / Polski), sound, voice, read-aloud, automatic difficulty and age group.
 - **Daily screen-time limit:** shows a friendly *"time for a break"* screen, with a "+15 minutes today" option.
 - **Multiple learners** on one device, plus **backup & restore** to a file.
 
@@ -166,14 +213,14 @@ The layout adapts to any screen size and has big touch targets. It can also be u
 ## 🧪 Tests
 
 ```bash
-npm test               # unit tests for the question generators
+npm test               # unit tests: question generators (EN + PL) and translations
 npm start              # (in another terminal) static server on :8765
 npm run e2e            # plays through the whole app in Chromium (Playwright)
 npm run screenshots    # regenerates the images in docs/screenshots/
 ```
 
-- **Unit tests:** generate over **32,000 questions** across every activity and level. They check that each question has exactly one correct answer among unique choices, that sums are right, that counts match the pictures, that clock times are valid, that spelling tiles contain every needed letter, and that memory decks pair up without ambiguity.
-- **End-to-end test:** covers onboarding, every activity, hatching, levelling up and down, hints, the number keypad, memory, feeding, the bubble game, naps, the shop, evolution, the parent gate, the time limit, persistence after reload, Art Studio and phone layouts.
+- **Unit tests:** generate over **40,000 questions** across every activity, level and language. They also check that the Polish translation covers every English key. They check that each question has exactly one correct answer among unique choices, that sums are right, that counts match the pictures, that clock times are valid, that spelling tiles contain every needed letter, and that memory decks pair up without ambiguity.
+- **End-to-end test:** covers onboarding, every activity, the Lightning Round, Daily Quests, switching language, a full Polish playthrough, hatching, levelling up and down, hints, the number keypad, memory, feeding, the bubble game, naps, the shop, evolution, the parent gate, the time limit, persistence after reload, Art Studio and phone layouts.
 
 ---
 
@@ -183,11 +230,12 @@ npm run screenshots    # regenerates the images in docs/screenshots/
 index.html              app shell
 css/style.css           all styles (responsive, reduced-motion aware)
 js/util.js              DOM helper & utilities
-js/content.js           question generators for every activity (pure, unit-tested)
+js/i18n.js              English & Polish interface translations
+js/content.js           question generators + EN/PL word data (pure, unit-tested)
 js/pet.js               buddy drawing (SVG), moods, needs, levels
 js/store.js             profiles, saving, rewards, badges, shop, adaptive difficulty
 js/sound.js             synthesized sound effects + text-to-speech
-js/games.js             quiz engine, memory match, art studio
+js/games.js             quiz engine, lightning round, memory match, art studio
 js/app.js               screens & navigation
 sw.js                   offline cache (service worker)
 manifest.webmanifest    install-to-home-screen metadata

@@ -16,6 +16,7 @@
     { id: 'shapes', name: 'Shapes & Colors', icon: '🔷', color: '#2ec4b6', blurb: 'Shapes, sides & color mixing', kind: 'quiz', ages: [1, 2, 3] },
     { id: 'quiz', name: 'Brain Quiz', icon: '🧠', color: '#9b5de5', blurb: 'Animals, space & science', kind: 'quiz', ages: [1, 2, 3] },
     { id: 'memory', name: 'Memory Match', icon: '🃏', color: '#f15bb5', blurb: 'Flip cards, find pairs', kind: 'memory', ages: [1, 2, 3] },
+    { id: 'lightning', name: 'Lightning Round', icon: '⚡', color: '#ff9f1c', blurb: '60 seconds', kind: 'lightning', ages: [1, 2, 3] },
     { id: 'art', name: 'Art Studio', icon: '🎨', color: '#00bbf9', blurb: 'Draw, paint & stamp', kind: 'art', ages: [1, 2, 3] },
   ];
   const TIERS = {
@@ -88,7 +89,101 @@
     { id: 'daily', icon: '🎯', name: 'Challenge Accepted', desc: 'Complete a daily challenge' },
     { id: 'answers100', icon: '✨', name: '100 Right Answers', desc: 'Answer 100 questions correctly' },
     { id: 'answers500', icon: '🌈', name: '500 Right Answers', desc: 'Answer 500 questions correctly' },
+    { id: 'quests', icon: '🗺️', name: 'Quest Master', desc: 'Finish all daily quests in one day' },
+    { id: 'speedster', icon: '⚡', name: 'Speedster', desc: 'Score 15 in a Lightning Round' },
+    { id: 'bilingual', icon: '🌍', name: 'Bilingual', desc: 'Finish lessons in English and Polish' },
   ];
+
+  // ---------- translated names ----------
+  const t = (k, v) => LK.i18n.t(k, v);
+  const actName = (a) => t('act.' + a.id);
+  const actBlurb = (a) => t('act.' + a.id + '.b');
+  const itemName = (it) => t((it.slot ? 'item.' : 'food.') + it.id);
+  const tierName = (n) => t('tier.' + n);
+  const badgeText = (b) => { const v = LK.i18n.raw('b.' + b.id); return Array.isArray(v) ? { name: v[0], desc: v[1] } : { name: b.name, desc: b.desc }; };
+
+  // ---------- daily quests ----------
+  const QUESTS = {
+    correct: { target: (tier) => [10, 15, 20][tier - 1], reward: 10 },
+    activities: { target: () => 2, reward: 10 },
+    stars3: { target: () => 1, reward: 10 },
+    feed: { target: () => 1, reward: 5 },
+    play: { target: () => 1, reward: 5 },
+    streak: { target: (tier) => [4, 5, 6][tier - 1], reward: 10 },
+    lightning: { target: () => 1, reward: 10 },
+    daily: { target: () => 1, reward: 10 },
+  };
+  const QUEST_BONUS = 25;
+  function quests(p) {
+    const today = dateStr();
+    if (!p.quests || p.quests.date !== today) {
+      const others = Object.keys(QUESTS).filter((k) => k !== 'correct');
+      const h = hashStr(today + p.id);
+      const a = others[h % others.length];
+      const rest = others.filter((k) => k !== a);
+      const b = rest[(h >>> 8) % rest.length];
+      p.quests = { date: today, list: ['correct', a, b].map((id) => ({ id, target: QUESTS[id].target(p.tier), reward: QUESTS[id].reward, progress: 0, claimed: false })), acts: [], bonus: false };
+    }
+    return p.quests;
+  }
+  function questText(q) { return t('q.' + q.id, { n: q.target }); }
+  /** type: correct(n) | lesson({activity, stars, bestRun, isDaily}) | feed | play | lightning */
+  function questEvent(p, type, v) {
+    const Q = quests(p);
+    const bump = (id, val, mode) => {
+      Q.list.forEach((q) => {
+        if (q.id !== id || q.claimed) return;
+        q.progress = Math.min(q.target, mode === 'max' ? Math.max(q.progress, val) : q.progress + val);
+      });
+    };
+    if (type === 'correct') bump('correct', v || 0);
+    else if (type === 'feed' || type === 'play' || type === 'lightning') bump(type, 1);
+    else if (type === 'lesson') {
+      if (!Q.acts.includes(v.activity)) { Q.acts.push(v.activity); bump('activities', 1); }
+      if (v.stars === 3) bump('stars3', 1);
+      if (v.bestRun) bump('streak', v.bestRun, 'max');
+      if (v.isDaily) bump('daily', 1);
+    }
+  }
+  function claimQuest(p, id) {
+    const q = quests(p).list.find((x) => x.id === id);
+    if (!q || q.claimed || q.progress < q.target) return 0;
+    q.claimed = true; p.coins += q.reward; save();
+    return q.reward;
+  }
+  function claimQuestBonus(p) {
+    const Q = quests(p);
+    if (Q.bonus || !Q.list.every((q) => q.claimed)) return null;
+    Q.bonus = true; p.coins += QUEST_BONUS;
+    const got = [];
+    award(p, 'quests', got); checkCoins(p, got); save(true);
+    return { coins: QUEST_BONUS, badges: got };
+  }
+
+  // ---------- lightning round ----------
+  const LIGHTNING_STARS = { 1: [3, 6, 9], 2: [5, 9, 13], 3: [7, 12, 17] };
+  function finishLightning(p, r) {
+    const got = [];
+    const L = p.lightning;
+    const isBest = r.score > L.best;
+    L.best = Math.max(L.best, r.score); L.plays++;
+    const th = LIGHTNING_STARS[p.tier];
+    const stars = r.score >= th[2] ? 3 : r.score >= th[1] ? 2 : r.score >= th[0] ? 1 : 0;
+    const coins = r.score + stars * 2 + (isBest && L.plays > 1 ? 5 : 0);
+    p.coins += coins; p.totalStars += stars;
+    const st = p.stats.lightning;
+    st.rounds++; st.correct += r.score; st.total += r.total; st.bestStars = Math.max(st.bestStars, stars); st.ms += r.ms || 0; st.last = Date.now();
+    p.counters.correct += r.score;
+    questEvent(p, 'lightning'); questEvent(p, 'correct', r.score);
+    if (r.score >= 15) award(p, 'speedster', got);
+    if (p.counters.correct >= 100) award(p, 'answers100', got);
+    if (p.counters.correct >= 500) award(p, 'answers500', got);
+    // the buddy enjoys it too
+    if (p.pet.hatched) { p.pet.xp += r.score * 3; p.pet.fun = Math.min(100, p.pet.fun + 6); }
+    checkStageBadges(p, got); checkCoins(p, got);
+    save(true);
+    return { stars, coins, isBest, best: L.best, badges: got.filter(Boolean), isDaily: false, levelChange: 0, hatchedNow: false, evolved: null, petLevelUp: 0 };
+  }
 
   // ---------- persistence ----------
   let mem = null; // in-memory fallback if localStorage is blocked
@@ -96,6 +191,7 @@
     let data = null;
     try { data = JSON.parse(root.localStorage.getItem(KEY) || 'null'); } catch (e) { data = mem; }
     if (!data || typeof data !== 'object' || !Array.isArray(data.profiles)) data = { version: VERSION, profiles: [], activeId: null };
+    if (!data.lang) data.lang = LK.i18n.detect();
     data.profiles = data.profiles.filter((p) => p && p.id).map(migrateProfile);
     return data;
   }
@@ -142,6 +238,8 @@
     if (!p.pet) p.pet = LK.Pet.newPet('cat', 'pink', 'Buddy');
     p.pet.wear = Object.assign({ hat: null, glasses: null, neck: null }, p.pet.wear);
     p.pet.room = p.pet.room || 'meadow';
+    p.lightning = Object.assign({ best: 0, plays: 0 }, p.lightning);
+    p.langs = Array.isArray(p.langs) ? p.langs : [];
     return p;
   }
 
@@ -266,12 +364,17 @@
     if (p.counters.bestRun >= 15) award(p, 'streak15', got);
     if (p.counters.lessons >= 10) award(p, 'lessons10', got);
     if (p.counters.lessons >= 50) award(p, 'lessons50', got);
-    if (ACTIVITIES.filter((a) => a.kind !== 'art').every((a) => p.stats[a.id].rounds > 0)) award(p, 'explorer', got);
+    if (ACTIVITIES.filter((a) => a.kind === 'quiz' || a.kind === 'memory').every((a) => p.stats[a.id].rounds > 0)) award(p, 'explorer', got);
     if (Object.values(p.levels).some((l) => l >= 5)) award(p, 'level5', got);
     if (Object.values(p.levels).some((l) => l >= 10)) award(p, 'level10', got);
     if (p.counters.correct >= 100) award(p, 'answers100', got);
     if (p.counters.correct >= 500) award(p, 'answers500', got);
     if (r.kind === 'memory' && stars === 3) award(p, 'memory', got);
+    const lang = LK.i18n.lang;
+    if (!p.langs.includes(lang)) p.langs.push(lang);
+    if (p.langs.includes('en') && p.langs.includes('pl')) award(p, 'bilingual', got);
+    questEvent(p, 'lesson', { activity: r.activity, stars, bestRun: r.bestRun || 0, isDaily });
+    questEvent(p, 'correct', r.correctFirst !== undefined ? r.correctFirst : r.correct);
     checkStageBadges(p, got);
     checkCoins(p, got);
     save(true);
@@ -300,6 +403,7 @@
     p.counters.feeds++;
     const got = [];
     if (p.counters.feeds >= 10) award(p, 'chef', got);
+    questEvent(p, 'feed');
     save();
     return { ok: true, badges: got };
   }
@@ -311,6 +415,7 @@
     p.counters.plays++;
     const got = [];
     if (p.counters.plays >= 20) award(p, 'friend', got);
+    questEvent(p, 'play');
     save();
     return { ok: true, badges: got };
   }
@@ -352,10 +457,13 @@
 
   const Store = {
     data: null, KEY, ACTIVITIES, TIERS, AVATARS, SHOP, FOOD, BADGES,
-    init() { this.data = load(); return this; },
+    init() { this.data = load(); LK.i18n.set(this.data.lang); return this; },
     save, active, setActive, addProfile, deleteProfile, newProfile, migrateProfile, award, checkIn,
     dailyReward, canClaimDaily, claimDaily, dailyChallenge, addUsage, minutesToday, timeLimitReached,
-    finishRound, feed, play, nap, wake, buy, equip, checkCoins, checkStageBadges,
+    finishRound, finishLightning, quests, questEvent, questText, claimQuest, claimQuestBonus, QUEST_BONUS,
+    actName, actBlurb, itemName, tierName, badgeText,
+    setLang(lang) { LK.i18n.set(lang); this.data.lang = LK.i18n.lang; save(true); },
+    feed, play, nap, wake, buy, equip, checkCoins, checkStageBadges,
     activity: (id) => ACTIVITIES.find((a) => a.id === id),
   };
   LK.Store = Store;

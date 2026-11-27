@@ -26,7 +26,7 @@ const OUT = process.argv[3] || null;
       if (right) {
         // type only the letters still missing (some may be locked in after a mistake)
         const missing = await page.evaluate(() => [...document.querySelectorAll('.slot')].map((s) => (s.classList.contains('ok') ? '.' : '?')).join(''));
-        for (let i = 0; i < q.answer.length; i++) if (missing[i] === '?') await page.keyboard.press(q.answer[i]);
+        for (let i = 0; i < q.answer.length; i++) if (missing[i] === '?') await page.click(`.tile[data-ch="${q.answer[i]}"]:not(.used)`);
         return q;
       }
       // put a wrong letter in the first open slot, then fill the rest with anything
@@ -196,6 +196,33 @@ const OUT = process.argv[3] || null;
   prof = await page.evaluate(() => LK.Store.active());
   check(prof.badges.memory, 'perfect memory game gives Elephant Memory badge');
 
+  // daily quests: progress is tracked and claimable
+  await page.evaluate(() => LK.UI.go('home'));
+  await page.waitForSelector('.quests');
+  const qs = await page.evaluate(() => LK.Store.quests(LK.Store.active()).list.map((q) => ({ id: q.id, p: q.progress, t: q.target })));
+  check(qs.length === 3 && qs[0].id === 'correct' && qs[0].p > 0, `daily quests track progress (${JSON.stringify(qs)})`);
+  const coinsQ = await page.evaluate(() => LK.Store.active().coins);
+  const claimBtn = await page.$('.quest-claim');
+  if (claimBtn) { await claimBtn.click(); await page.waitForTimeout(200); check((await page.evaluate(() => LK.Store.active().coins)) > coinsQ, 'claiming a quest pays coins'); }
+  await shot(page, 'quests');
+
+  // lightning round: 60s timer (fast-forwarded), score + best saved
+  await page.click('.act-card[data-act="lightning"]');
+  await page.click('.btn.huge');
+  await page.waitForSelector('.light-card .choice', { timeout: 6000 });
+  for (let i = 0; i < 6; i++) {
+    const k = await page.evaluate(() => LK.games.currentQuestion.key);
+    await answer(page, true);
+    await page.waitForFunction((x) => !LK.games.currentQuestion || LK.games.currentQuestion.key !== x, k, { timeout: 4000 });
+  }
+  await shot(page, 'lightning');
+  await page.evaluate(() => { LK.games.current.t0 -= 61000; });
+  await page.waitForSelector('.results', { timeout: 5000 });
+  prof = await page.evaluate(() => LK.Store.active());
+  check(prof.lightning.best >= 6 && prof.stats.lightning.rounds === 1, `lightning round scored ${prof.lightning.best}`);
+  await page.waitForTimeout(1200);
+  await shot(page, 'lightning-results');
+
   // pet room: feed, dress up, play, nap
   await page.evaluate(() => { LK.Store.active().coins = 500; LK.Store.active().pet.hunger = 40; LK.UI.go('pet'); });
   await page.waitForSelector('.pet-stage');
@@ -272,6 +299,25 @@ const OUT = process.argv[3] || null;
   const after = await page.evaluate(() => JSON.stringify(LK.Store.active().coins));
   check(before === after, 'progress persists after reload');
 
+  // switch language to Polish from the grown-up zone, finish a lesson -> bilingual badge
+  await page.evaluate(() => LK.UI.go('gate', { then: 'parent' }));
+  const exp2 = await page.textContent('.gate .vis-big');
+  const [g1, g2] = exp2.match(/(\d+) × (\d+)/).slice(1).map(Number);
+  for (const ch of String(g1 * g2)) await page.keyboard.press(ch);
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.parent');
+  await page.click('.parent .lang-btn[data-lang="pl"]');
+  await page.waitForTimeout(200);
+  check((await page.textContent('.p-title')).includes('Strefa rodzica'), 'grown-up zone re-renders in Polish');
+  await page.evaluate(() => LK.games.startQuiz('words'));
+  await playQuiz(page, () => 'right');
+  prof = await page.evaluate(() => LK.Store.active());
+  check(prof.badges.bilingual, 'Bilingual badge after lessons in both languages');
+  await page.evaluate(() => LK.UI.go('home'));
+  check((await page.textContent('.section-title')).includes('Czego chcesz'), 'home is in Polish');
+  await page.evaluate(() => LK.Store.setLang('en'));
+  await page.evaluate(() => LK.UI.go('home'));
+
   // art studio
   await page.click('.act-card:has-text("Art Studio")');
   await page.waitForSelector('.art-canvas');
@@ -302,6 +348,8 @@ const OUT = process.argv[3] || null;
   ph.on('pageerror', (e) => errors.push('pageerror(phone): ' + e.message));
   await ph.goto(BASE + '?nosw');
   await ph.waitForSelector('.onboard');
+  await ph.click('.lang-btn[data-lang="pl"]');
+  check((await ph.textContent('.onboard-card h1')).includes('Cześć'), 'onboarding switches to Polish');
   await ph.fill('.text-input', 'Leo');
   await ph.click('.onboard-nav .btn-primary');
   await ph.click('.age-card:nth-child(1)');
@@ -312,7 +360,7 @@ const OUT = process.argv[3] || null;
   await shot(ph, 'phone-home', true);
   const sw = await ph.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   check(!sw, 'no horizontal scroll on phone');
-  await ph.click('.act-card:has-text("Counting Garden")');
+  await ph.click('.act-card[data-act="count"]');
   await ph.click('.btn.huge');
   await ph.waitForSelector('.q-card');
   await ph.click('.count-item'); await ph.click('.count-item:nth-child(2)');
@@ -320,11 +368,14 @@ const OUT = process.argv[3] || null;
   await playQuiz(ph, () => 'right');
   await ph.waitForSelector('.overlay.hatch .btn-primary:not(.hidden)', { timeout: 8000 });
   await ph.click('.overlay.hatch .btn-primary');
-  await ph.click('text=🏠 Home');
-  await ph.click('.act-card:has-text("Spell It!")');
+  await ph.click('.res-btns .btn-soft');
+  await ph.click('.act-card[data-act="spell"]');
   await ph.click('.btn.huge');
   await ph.waitForSelector('.tiles');
   await shot(ph, 'phone-spelling');
+  await playQuiz(ph, (i) => (i === 1 ? 'wrong-right' : 'right'));
+  const phProf = await ph.evaluate(() => LK.Store.active());
+  check(phProf.stats.spell.rounds === 1 && phProf.langs.includes('pl'), 'Polish spelling round completed');
   await ph.evaluate(() => LK.UI.go('pet'));
   await shot(ph, 'phone-pet', true);
   await ph.evaluate(() => LK.games.startMemory({ level: 10 }));

@@ -39,10 +39,11 @@ function seed() {
   const quiet = () => { LK.UI.confetti = () => {}; LK.UI.badgePopup = () => {}; };
   const settle = (page, ms = 700) => page.waitForTimeout(ms);
 
-  async function open(ctxOpts, fresh) {
+  async function open(ctxOpts, fresh, lang) {
     const ctx = await browser.newContext(ctxOpts);
     const page = await ctx.newPage();
     await page.goto(BASE + '?nosw');
+    await page.evaluate((l) => LK.Store.setLang(l), lang || 'en');
     if (!fresh) { await page.evaluate(seed); await page.evaluate(quiet); await page.evaluate(() => LK.UI.go('home')); }
     return { ctx, page };
   }
@@ -105,6 +106,17 @@ function seed() {
   await page.evaluate(() => LK.UI.go('shop'));
   await shot(page, 'shop');
 
+  await page.evaluate(() => { const p = LK.Store.active(); const Q = LK.Store.quests(p); Q.list[0].progress = 11; Q.list[1].progress = Q.list[1].target; LK.UI.go('home'); });
+  await page.evaluate(() => document.querySelector('.quests').scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(300);
+  await page.locator('.quests').screenshot({ path: path.join(OUT, 'quests.png') }); console.log('  quests');
+
+  await page.evaluate(() => { LK.Store.active().lightning.best = 14; LK.games.startLightning(); });
+  await page.waitForTimeout(2600);
+  await page.evaluate(() => { const st = LK.games.current; st.score = 9; document.querySelector('.light-score b').textContent = '9'; st.t0 -= 23000; });
+  await shot(page, 'lightning', {});
+  await page.evaluate(() => { LK.games.current.done = true; LK.games.current = null; });
+
   await page.evaluate(() => LK.UI.go('badges'));
   await shot(page, 'badges');
 
@@ -139,18 +151,18 @@ function seed() {
     for (let a = Math.PI; a >= 0; a -= 0.05) await page.mouse.move(cx + Math.cos(a) * r, cy - Math.sin(a) * r);
     await page.mouse.up();
   }
-  await page.click('.tool-btn:has-text("Stamps")');
+  await page.click('.tool-btn[data-tool="stamp"]');
   await page.click('.size-btn:nth-child(4)');
   for (const [i, x, y] of [[6, 0.12, 0.2], [1, 0.85, 0.25], [4, 0.5, 0.25], [9, 0.3, 0.75], [10, 0.7, 0.78], [3, 0.92, 0.7]]) {
     await page.click(`.stamp-btn:nth-child(${i})`);
     await page.mouse.click(box.x + box.width * x, box.y + box.height * y);
   }
-  await page.click('.tool-btn:has-text("Brush")');
+  await page.click('.tool-btn[data-tool="brush"]');
   await shot(page, 'art-studio');
   await ctx.close();
 
   // ---------- phone ----------
-  const phone = { ...devices['iPhone 13'] };
+  const phone = { ...devices['iPhone 13'], deviceScaleFactor: 2 };
   ({ ctx, page } = await open(phone));
   await shot(page, 'phone-home');
   await page.evaluate(() => LK.games.startQuiz('count', { level: 3 }));
@@ -160,6 +172,24 @@ function seed() {
   await shot(page, 'phone-words');
   await page.evaluate(() => LK.UI.go('pet'));
   await shot(page, 'phone-buddy');
+  await ctx.close();
+
+  // ---------- Polish ----------
+  ({ ctx, page } = await open(desk, false, 'pl'));
+  await shot(page, 'pl-home');
+  await page.evaluate(() => { LK.Store.active().levels.spell = 6; LK.games.startQuiz('spell'); });
+  await page.evaluate(() => { const w = LK.games.currentQuestion.answer; [...document.querySelectorAll('.tile')].find((t) => t.dataset.ch === w[0]).click(); });
+  await shot(page, 'pl-spelling');
+  await page.evaluate(() => { LK.Store.active().levels.clock = 5; LK.Content.generators.clock = ((o) => (l, r, g) => { let q; do { q = o(l, r, g); } while (q.visual.m !== 30); return q; })(LK.Content.generators.clock); LK.games.startQuiz('clock'); });
+  await page.evaluate(() => { const q = LK.games.currentQuestion; [...document.querySelectorAll('.choice')].find((b) => b.dataset.value !== q.answer).click(); });
+  await page.waitForTimeout(1100);
+  await page.evaluate(() => { const q = LK.games.currentQuestion; [...document.querySelectorAll('.choice:not(:disabled)')].find((b) => b.dataset.value !== q.answer).click(); });
+  await shot(page, 'pl-clock-explain');
+  await ctx.close();
+  ({ ctx, page } = await open(phone, false, 'pl'));
+  await shot(page, 'pl-phone-home');
+  await page.evaluate(() => LK.games.startQuiz('words', { level: 4 }));
+  await shot(page, 'pl-phone-words');
   await ctx.close();
 
   await browser.close();

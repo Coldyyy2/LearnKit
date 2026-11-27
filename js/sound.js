@@ -48,25 +48,27 @@
 
   function play(name) { if (!enabled) return; try { FX[name] && FX[name](); } catch (e) { /* audio not available */ } }
 
-  let voice = null;
-  function pickVoice() {
+  const voices = {};
+  function pickVoice(lang) {
     if (!root.speechSynthesis) return null;
     const vs = root.speechSynthesis.getVoices() || [];
-    const en = vs.filter((v) => /^en/i.test(v.lang));
-    const pref = en.find((v) => /samantha|karen|female|zira|aria|jenny|google us english/i.test(v.name)) || en.find((v) => v.localService) || en[0] || vs[0];
-    return pref || null;
+    const pre = lang.slice(0, 2).toLowerCase();
+    const mine = vs.filter((v) => (v.lang || '').toLowerCase().replace('_', '-').startsWith(pre));
+    const nice = pre === 'pl' ? /zosia|ewa|paulina|maja|google polski|female/i : /samantha|karen|female|zira|aria|jenny|google us english/i;
+    return mine.find((v) => nice.test(v.name)) || mine.find((v) => v.localService) || mine[0] || null;
   }
   if (root.speechSynthesis) {
-    try { root.speechSynthesis.onvoiceschanged = () => { voice = pickVoice(); }; } catch (e) { /* ignore */ }
+    try { root.speechSynthesis.onvoiceschanged = () => { Object.keys(voices).forEach((k) => delete voices[k]); }; } catch (e) { /* ignore */ }
   }
   function speak(text) {
     if (!voiceOn || !root.speechSynthesis || !text) return;
     try {
       root.speechSynthesis.cancel();
-      const u = new root.SpeechSynthesisUtterance(String(text).replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, ''));
-      voice = voice || pickVoice();
-      if (voice) u.voice = voice;
-      u.rate = 0.92; u.pitch = 1.15; u.lang = (voice && voice.lang) || 'en-US';
+      const lang = (LK.i18n && LK.i18n.speechLang()) || 'en-US';
+      const u = new root.SpeechSynthesisUtterance(String(text).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, ''));
+      if (!(lang in voices)) voices[lang] = pickVoice(lang);
+      if (voices[lang]) u.voice = voices[lang];
+      u.lang = lang; u.rate = 0.92; u.pitch = 1.15;
       root.speechSynthesis.speak(u);
     } catch (e) { /* ignore */ }
   }
