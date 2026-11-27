@@ -135,7 +135,7 @@
     const feet = `<ellipse cx="74" cy="182" rx="17" ry="9" fill="${D}"/><ellipse cx="126" cy="182" rx="17" ry="9" fill="${D}"/>`;
     const belly = `<ellipse cx="100" cy="152" rx="36" ry="26" fill="${L}"/>`;
     const starBadge = st.id === 'grown' || st.id === 'legend'
-      ? `<path d="M100 141 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#ffd34d" opacity=".9"/>` : '';
+      ? `<path d="M100 156 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#ffd34d" opacity=".9"/>` : '';
 
     // species front parts
     if (species === 'pup') {
