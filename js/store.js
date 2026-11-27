@@ -1,0 +1,362 @@
+/* LearnKit – profiles, persistence, rewards, badges, shop. */
+(function (root) {
+  'use strict';
+  const LK = (root.LK = root.LK || {});
+  const { dateStr, daysBetween, uid, hashStr } = LK.util;
+  const KEY = 'learnkit.v1';
+  const VERSION = 1;
+
+  const ACTIVITIES = [
+    { id: 'math', name: 'Math Mania', icon: '🔢', color: '#ff8a5b', blurb: 'Add, take away, times & more', kind: 'quiz', ages: [1, 2, 3] },
+    { id: 'count', name: 'Counting Garden', icon: '🌻', color: '#ffc93c', blurb: 'Count, group & compare', kind: 'quiz', ages: [1, 2] },
+    { id: 'spell', name: 'Spell It!', icon: '🔤', color: '#6bcb77', blurb: 'Build words letter by letter', kind: 'quiz', ages: [1, 2, 3] },
+    { id: 'words', name: 'Word Wizard', icon: '🪄', color: '#b47cff', blurb: 'Letters, rhymes & opposites', kind: 'quiz', ages: [1, 2, 3] },
+    { id: 'patterns', name: 'Pattern Party', icon: '🧩', color: '#4d96ff', blurb: 'What comes next?', kind: 'quiz', ages: [1, 2, 3] },
+    { id: 'clock', name: 'Clock Quest', icon: '⏰', color: '#ff6b9a', blurb: 'Learn to tell the time', kind: 'quiz', ages: [2, 3] },
+    { id: 'shapes', name: 'Shapes & Colors', icon: '🔷', color: '#2ec4b6', blurb: 'Shapes, sides & color mixing', kind: 'quiz', ages: [1, 2, 3] },
+    { id: 'quiz', name: 'Brain Quiz', icon: '🧠', color: '#9b5de5', blurb: 'Animals, space & science', kind: 'quiz', ages: [1, 2, 3] },
+    { id: 'memory', name: 'Memory Match', icon: '🃏', color: '#f15bb5', blurb: 'Flip cards, find pairs', kind: 'memory', ages: [1, 2, 3] },
+    { id: 'art', name: 'Art Studio', icon: '🎨', color: '#00bbf9', blurb: 'Draw, paint & stamp', kind: 'art', ages: [1, 2, 3] },
+  ];
+  const TIERS = {
+    1: { name: 'Little Learner', ages: '4–5', start: 1, questions: 6 },
+    2: { name: 'Explorer', ages: '6–7', start: 3, questions: 8 },
+    3: { name: 'Champion', ages: '8–10', start: 6, questions: 10 },
+  };
+  const AVATARS = ['🦸', '🧚', '🧑‍🚀', '🥷', '🧜', '🦖', '🐯', '🦊', '🐼', '🦄', '🐸', '🐵', '🤖', '👑', '🌟', '⚽'];
+
+  const SHOP = [
+    // hats
+    { id: 'party', slot: 'hat', name: 'Party Hat', icon: '🥳', price: 25, lvl: 1 },
+    { id: 'bow', slot: 'hat', name: 'Big Bow', icon: '🎀', price: 25, lvl: 1 },
+    { id: 'flower', slot: 'hat', name: 'Flower', icon: '🌸', price: 30, lvl: 1 },
+    { id: 'cap', slot: 'hat', name: 'Cool Cap', icon: '🧢', price: 40, lvl: 2 },
+    { id: 'beanie', slot: 'hat', name: 'Cozy Beanie', icon: '🧶', price: 45, lvl: 3 },
+    { id: 'tophat', slot: 'hat', name: 'Top Hat', icon: '🎩', price: 70, lvl: 4 },
+    { id: 'wizard', slot: 'hat', name: 'Wizard Hat', icon: '🧙', price: 90, lvl: 6 },
+    { id: 'crown', slot: 'hat', name: 'Royal Crown', icon: '👑', price: 150, lvl: 8 },
+    // glasses
+    { id: 'round', slot: 'glasses', name: 'Smart Specs', icon: '👓', price: 30, lvl: 1 },
+    { id: 'hearts', slot: 'glasses', name: 'Heart Eyes', icon: '😍', price: 45, lvl: 2 },
+    { id: 'shades', slot: 'glasses', name: 'Sunglasses', icon: '🕶️', price: 60, lvl: 3 },
+    { id: 'stars', slot: 'glasses', name: 'Star Glasses', icon: '🤩', price: 80, lvl: 5 },
+    // neck
+    { id: 'bowtie', slot: 'neck', name: 'Bow Tie', icon: '🎗️', price: 30, lvl: 1 },
+    { id: 'scarf', slot: 'neck', name: 'Snug Scarf', icon: '🧣', price: 40, lvl: 2 },
+    { id: 'necklace', slot: 'neck', name: 'Candy Beads', icon: '📿', price: 55, lvl: 3 },
+    { id: 'medal', slot: 'neck', name: 'Gold Medal', icon: '🏅', price: 100, lvl: 6 },
+    { id: 'cape', slot: 'neck', name: 'Hero Cape', icon: '🦸', price: 120, lvl: 7 },
+    // rooms
+    { id: 'meadow', slot: 'room', name: 'Sunny Meadow', icon: '🌼', price: 0, lvl: 1 },
+    { id: 'beach', slot: 'room', name: 'Beach Day', icon: '🏖️', price: 60, lvl: 2 },
+    { id: 'candy', slot: 'room', name: 'Candy Land', icon: '🍭', price: 80, lvl: 3 },
+    { id: 'ocean', slot: 'room', name: 'Under the Sea', icon: '🐠', price: 100, lvl: 4 },
+    { id: 'space', slot: 'room', name: 'Outer Space', icon: '🚀', price: 120, lvl: 5 },
+    { id: 'castle', slot: 'room', name: 'Magic Castle', icon: '🏰', price: 160, lvl: 7 },
+  ];
+  const FOOD = [
+    { id: 'apple', name: 'Apple', icon: '🍎', price: 3, hunger: 15, fun: 2 },
+    { id: 'carrot', name: 'Carrot', icon: '🥕', price: 3, hunger: 15, fun: 1 },
+    { id: 'sandwich', name: 'Sandwich', icon: '🥪', price: 6, hunger: 30, fun: 3 },
+    { id: 'pizza', name: 'Pizza', icon: '🍕', price: 10, hunger: 45, fun: 8 },
+    { id: 'cookie', name: 'Cookie', icon: '🍪', price: 5, hunger: 10, fun: 12 },
+    { id: 'icecream', name: 'Ice Cream', icon: '🍦', price: 8, hunger: 12, fun: 20 },
+  ];
+
+  const BADGES = [
+    { id: 'first', icon: '🌱', name: 'First Steps', desc: 'Finish your first lesson' },
+    { id: 'hatch', icon: '🐣', name: 'Hatched!', desc: 'Hatch your buddy' },
+    { id: 'perfect', icon: '💯', name: 'Perfect!', desc: 'Get every answer right in a lesson' },
+    { id: 'streak5', icon: '🔥', name: 'On Fire', desc: '5 right answers in a row' },
+    { id: 'streak15', icon: '☄️', name: 'Unstoppable', desc: '15 right answers in a row' },
+    { id: 'lessons10', icon: '📚', name: 'Bookworm', desc: 'Finish 10 lessons' },
+    { id: 'lessons50', icon: '🎓', name: 'Super Scholar', desc: 'Finish 50 lessons' },
+    { id: 'explorer', icon: '🧭', name: 'Explorer', desc: 'Try every activity' },
+    { id: 'days3', icon: '📅', name: 'Three in a Row', desc: 'Learn 3 days in a row' },
+    { id: 'days7', icon: '🏆', name: 'Week Warrior', desc: 'Learn 7 days in a row' },
+    { id: 'chef', icon: '👩‍🍳', name: 'Top Chef', desc: 'Feed your buddy 10 times' },
+    { id: 'friend', icon: '💖', name: 'Best Friends', desc: 'Play with your buddy 20 times' },
+    { id: 'stylist', icon: '👗', name: 'Stylist', desc: 'Dress up your buddy' },
+    { id: 'kid', icon: '🌟', name: 'Growing Up', desc: 'Buddy reaches Kid stage' },
+    { id: 'grown', icon: '🦋', name: 'All Grown Up', desc: 'Buddy reaches Grown-up stage' },
+    { id: 'legend', icon: '🐉', name: 'Legendary', desc: 'Buddy becomes Legendary' },
+    { id: 'level5', icon: '🚀', name: 'Level 5', desc: 'Reach level 5 in any activity' },
+    { id: 'level10', icon: '🪐', name: 'Max Level', desc: 'Reach level 10 in any activity' },
+    { id: 'rich', icon: '💰', name: 'Treasure Chest', desc: 'Have 200 coins at once' },
+    { id: 'artist', icon: '🖼️', name: 'Artist', desc: 'Save a drawing in Art Studio' },
+    { id: 'memory', icon: '🧠', name: 'Elephant Memory', desc: 'Win Memory Match with 3 stars' },
+    { id: 'daily', icon: '🎯', name: 'Challenge Accepted', desc: 'Complete a daily challenge' },
+    { id: 'answers100', icon: '✨', name: '100 Right Answers', desc: 'Answer 100 questions correctly' },
+    { id: 'answers500', icon: '🌈', name: '500 Right Answers', desc: 'Answer 500 questions correctly' },
+  ];
+
+  // ---------- persistence ----------
+  let mem = null; // in-memory fallback if localStorage is blocked
+  function load() {
+    let data = null;
+    try { data = JSON.parse(root.localStorage.getItem(KEY) || 'null'); } catch (e) { data = mem; }
+    if (!data || typeof data !== 'object' || !Array.isArray(data.profiles)) data = { version: VERSION, profiles: [], activeId: null };
+    data.profiles = data.profiles.filter((p) => p && p.id).map(migrateProfile);
+    return data;
+  }
+  let saveTimer = null;
+  function save(now) {
+    clearTimeout(saveTimer);
+    const write = () => {
+      mem = Store.data;
+      try { root.localStorage.setItem(KEY, JSON.stringify(Store.data)); } catch (e) { /* storage full or blocked: keep in memory */ }
+    };
+    if (now) write(); else saveTimer = setTimeout(write, 250);
+  }
+
+  function newProfile(name, tier, avatar, pet) {
+    tier = TIERS[tier] ? tier : 2;
+    const levels = {};
+    ACTIVITIES.forEach((a) => (levels[a.id] = TIERS[tier].start));
+    return migrateProfile({
+      id: uid(), name: (name || 'Kid').slice(0, 16), tier, avatar: avatar || AVATARS[0], createdAt: Date.now(),
+      coins: 15, totalStars: 0, levels, pet,
+    });
+  }
+
+  /** Fill any missing fields (forward-compatible with older saves). */
+  function migrateProfile(p) {
+    const tier = TIERS[p.tier] ? p.tier : 2;
+    p.tier = tier;
+    p.coins = Number.isFinite(p.coins) ? Math.max(0, p.coins) : 0;
+    p.totalStars = p.totalStars || 0;
+    p.levels = p.levels || {};
+    ACTIVITIES.forEach((a) => { if (!p.levels[a.id]) p.levels[a.id] = TIERS[tier].start; });
+    p.stats = p.stats || {};
+    ACTIVITIES.forEach((a) => { p.stats[a.id] = Object.assign({ rounds: 0, correct: 0, total: 0, bestStars: 0, ms: 0, last: 0 }, p.stats[a.id]); });
+    p.topics = p.topics || {}; // topic -> {c, t}
+    p.badges = p.badges || {};
+    p.streak = Object.assign({ count: 0, best: 0, last: '' }, p.streak);
+    p.daily = Object.assign({ claimed: '', done: '' }, p.daily);
+    p.usage = p.usage || {}; // date -> seconds
+    p.history = Array.isArray(p.history) ? p.history.slice(-60) : [];
+    p.counters = Object.assign({ feeds: 0, plays: 0, correct: 0, bestRun: 0, lessons: 0 }, p.counters);
+    p.owned = Array.isArray(p.owned) ? p.owned : ['meadow'];
+    if (!p.owned.includes('meadow')) p.owned.push('meadow');
+    p.settings = Object.assign({ sound: true, voice: true, readAloud: tier === 1, autoLevel: true, timeLimit: 0, extraMinutes: {}, music: false }, p.settings);
+    if (!p.pet) p.pet = LK.Pet.newPet('cat', 'pink', 'Buddy');
+    p.pet.wear = Object.assign({ hat: null, glasses: null, neck: null }, p.pet.wear);
+    p.pet.room = p.pet.room || 'meadow';
+    return p;
+  }
+
+  // ---------- profile helpers ----------
+  function active() { return Store.data.profiles.find((p) => p.id === Store.data.activeId) || null; }
+  function setActive(id) { Store.data.activeId = id; save(true); }
+  function addProfile(p) { Store.data.profiles.push(p); Store.data.activeId = p.id; save(true); }
+  function deleteProfile(id) {
+    Store.data.profiles = Store.data.profiles.filter((p) => p.id !== id);
+    if (Store.data.activeId === id) Store.data.activeId = Store.data.profiles[0] ? Store.data.profiles[0].id : null;
+    save(true);
+  }
+
+  function award(p, id, list) {
+    if (p.badges[id]) return false;
+    p.badges[id] = Date.now();
+    if (list) list.push(BADGES.find((b) => b.id === id));
+    return true;
+  }
+
+  /** Called on app open / profile switch. Updates daily streak. */
+  function checkIn(p) {
+    const today = dateStr();
+    const s = p.streak;
+    if (s.last !== today) {
+      const gap = s.last ? daysBetween(s.last, today) : null;
+      s.count = gap === 1 ? s.count + 1 : 1;
+      s.best = Math.max(s.best, s.count);
+      s.last = today;
+    }
+    const got = [];
+    if (s.count >= 3) award(p, 'days3', got);
+    if (s.count >= 7) award(p, 'days7', got);
+    LK.Pet.tick(p.pet);
+    save();
+    return got;
+  }
+
+  function dailyReward(p) { return Math.min(10 + p.streak.count * 2, 30); }
+  function canClaimDaily(p) { return p.daily.claimed !== dateStr(); }
+  function claimDaily(p) {
+    if (!canClaimDaily(p)) return 0;
+    const amt = dailyReward(p);
+    p.daily.claimed = dateStr(); p.coins += amt; save();
+    return amt;
+  }
+  /** Today's challenge activity (deterministic per day & profile). */
+  function dailyChallenge(p) {
+    const pool = ACTIVITIES.filter((a) => a.kind === 'quiz' && a.ages.includes(p.tier));
+    return pool[hashStr(dateStr() + p.id) % pool.length];
+  }
+
+  function addUsage(p, seconds) {
+    const d = dateStr();
+    p.usage[d] = (p.usage[d] || 0) + seconds;
+    // keep only last 30 days
+    const keys = Object.keys(p.usage).sort();
+    while (keys.length > 30) delete p.usage[keys.shift()];
+  }
+  function minutesToday(p) { return Math.floor((p.usage[dateStr()] || 0) / 60); }
+  function timeLimitReached(p) {
+    const lim = p.settings.timeLimit;
+    if (!lim) return false;
+    const extra = (p.settings.extraMinutes || {})[dateStr()] || 0;
+    return minutesToday(p) >= lim + extra;
+  }
+
+  /**
+   * Apply results of a finished round. Returns a summary for the results screen.
+   * r = { activity, level, score (0..1), correct, total, coins, xp, bestRun, ms, topics:{topic:{c,t}}, stars? }
+   */
+  function finishRound(p, r) {
+    const got = [];
+    const st = p.stats[r.activity];
+    const isDaily = dailyChallenge(p).id === r.activity && p.daily.done !== dateStr();
+    const stars = r.stars !== undefined ? r.stars : r.score >= 0.9 ? 3 : r.score >= 0.7 ? 2 : r.score >= 0.4 ? 1 : 0;
+    let coins = r.coins + stars * 2;
+    if (isDaily) { coins *= 2; p.daily.done = dateStr(); award(p, 'daily', got); }
+    p.coins += coins;
+    p.totalStars += stars;
+    st.rounds++; st.correct += r.correct; st.total += r.total; st.bestStars = Math.max(st.bestStars, stars); st.ms += r.ms || 0; st.last = Date.now();
+    for (const [t, v] of Object.entries(r.topics || {})) {
+      const cur = (p.topics[r.activity + '|' + t] = p.topics[r.activity + '|' + t] || { c: 0, t: 0 });
+      cur.c += v.c; cur.t += v.t;
+    }
+    p.counters.correct += r.correctFirst !== undefined ? r.correctFirst : r.correct;
+    p.counters.bestRun = Math.max(p.counters.bestRun, r.bestRun || 0);
+    p.counters.lessons++;
+    p.history.push({ d: dateStr(), a: r.activity, s: Math.round(r.score * 100), l: r.level, t: Date.now() });
+    if (p.history.length > 60) p.history.shift();
+
+    // adaptive difficulty
+    let levelChange = 0;
+    const oldLevel = p.levels[r.activity];
+    if (p.settings.autoLevel && r.adaptive !== false) {
+      if (r.score >= 0.9 && oldLevel < 10) levelChange = 1;
+      else if (r.score < 0.5 && oldLevel > 1) levelChange = -1;
+      p.levels[r.activity] = oldLevel + levelChange;
+    }
+
+    // pet
+    const pet = p.pet;
+    const beforeStage = LK.Pet.stageFor(pet).id;
+    const beforeLevel = LK.Pet.levelFromXp(pet.xp);
+    let hatchedNow = false;
+    if (!pet.hatched) {
+      pet.hatchProgress = (pet.hatchProgress || 0) + 3; // hatches after first lesson
+      if (pet.hatchProgress >= 3) { pet.hatched = true; hatchedNow = true; pet.hunger = 80; pet.fun = 85; pet.energy = 90; pet.lastTick = Date.now(); award(p, 'hatch', got); }
+    } else {
+      pet.xp += r.xp;
+      pet.fun = Math.min(100, pet.fun + 8);
+      pet.energy = Math.max(0, pet.energy - 4);
+    }
+    const afterStage = LK.Pet.stageFor(pet).id;
+    const afterLevel = LK.Pet.levelFromXp(pet.xp);
+    const evolved = !hatchedNow && beforeStage !== afterStage ? afterStage : null;
+
+    // badges
+    award(p, 'first', got);
+    if (r.score === 1 && r.total >= 5 && r.kind !== 'memory') award(p, 'perfect', got);
+    if (p.counters.bestRun >= 5) award(p, 'streak5', got);
+    if (p.counters.bestRun >= 15) award(p, 'streak15', got);
+    if (p.counters.lessons >= 10) award(p, 'lessons10', got);
+    if (p.counters.lessons >= 50) award(p, 'lessons50', got);
+    if (ACTIVITIES.filter((a) => a.kind !== 'art').every((a) => p.stats[a.id].rounds > 0)) award(p, 'explorer', got);
+    if (Object.values(p.levels).some((l) => l >= 5)) award(p, 'level5', got);
+    if (Object.values(p.levels).some((l) => l >= 10)) award(p, 'level10', got);
+    if (p.counters.correct >= 100) award(p, 'answers100', got);
+    if (p.counters.correct >= 500) award(p, 'answers500', got);
+    if (r.kind === 'memory' && stars === 3) award(p, 'memory', got);
+    checkStageBadges(p, got);
+    checkCoins(p, got);
+    save(true);
+    return { stars, coins, isDaily, levelChange, newLevel: p.levels[r.activity], hatchedNow, evolved, petLevelUp: afterLevel > beforeLevel ? afterLevel : 0, badges: got.filter(Boolean) };
+  }
+  function checkStageBadges(p, got) {
+    const s = LK.Pet.stageFor(p.pet).id;
+    const order = ['egg', 'baby', 'kid', 'grown', 'legend'];
+    const i = order.indexOf(s);
+    if (i >= 2) award(p, 'kid', got);
+    if (i >= 3) award(p, 'grown', got);
+    if (i >= 4) award(p, 'legend', got);
+  }
+  function checkCoins(p, got) { if (p.coins >= 200) award(p, 'rich', got); }
+
+  // ---------- pet actions ----------
+  function feed(p, foodId) {
+    const f = FOOD.find((x) => x.id === foodId);
+    if (!f) return { ok: false, reason: 'unknown' };
+    if (!p.pet.hatched) return { ok: false, reason: 'egg' };
+    if (p.pet.hunger >= 95) return { ok: false, reason: 'full' };
+    if (p.coins < f.price) return { ok: false, reason: 'coins' };
+    p.coins -= f.price;
+    p.pet.hunger = Math.min(100, p.pet.hunger + f.hunger);
+    p.pet.fun = Math.min(100, p.pet.fun + f.fun);
+    p.counters.feeds++;
+    const got = [];
+    if (p.counters.feeds >= 10) award(p, 'chef', got);
+    save();
+    return { ok: true, badges: got };
+  }
+  function play(p, amount) {
+    if (!p.pet.hatched) return { ok: false, reason: 'egg' };
+    if (p.pet.energy < 8) return { ok: false, reason: 'tired' };
+    p.pet.fun = Math.min(100, p.pet.fun + amount);
+    p.pet.energy = Math.max(0, p.pet.energy - Math.ceil(amount / 3));
+    p.counters.plays++;
+    const got = [];
+    if (p.counters.plays >= 20) award(p, 'friend', got);
+    save();
+    return { ok: true, badges: got };
+  }
+  function nap(p, seconds) {
+    if (!p.pet.hatched) return false;
+    p.pet.sleepingUntil = Date.now() + seconds * 1000;
+    save();
+    return true;
+  }
+  function wake(p, full) {
+    if (full) p.pet.energy = 100;
+    p.pet.sleepingUntil = 0;
+    save();
+  }
+  function buy(p, itemId) {
+    const it = SHOP.find((x) => x.id === itemId);
+    if (!it) return { ok: false, reason: 'unknown' };
+    if (p.owned.includes(it.id)) return { ok: false, reason: 'owned' };
+    if (LK.Pet.levelFromXp(p.pet.xp) < it.lvl) return { ok: false, reason: 'level' };
+    if (p.coins < it.price) return { ok: false, reason: 'coins' };
+    p.coins -= it.price;
+    p.owned.push(it.id);
+    const got = [];
+    equip(p, it.id, got);
+    save();
+    return { ok: true, badges: got };
+  }
+  function equip(p, itemId, got) {
+    const it = SHOP.find((x) => x.id === itemId);
+    if (!it || !p.owned.includes(it.id)) return false;
+    if (it.slot === 'room') p.pet.room = it.id;
+    else {
+      p.pet.wear[it.slot] = p.pet.wear[it.slot] === it.id ? null : it.id;
+      if (p.pet.wear[it.slot]) award(p, 'stylist', got || []);
+    }
+    save();
+    return true;
+  }
+
+  const Store = {
+    data: null, KEY, ACTIVITIES, TIERS, AVATARS, SHOP, FOOD, BADGES,
+    init() { this.data = load(); return this; },
+    save, active, setActive, addProfile, deleteProfile, newProfile, migrateProfile, award, checkIn,
+    dailyReward, canClaimDaily, claimDaily, dailyChallenge, addUsage, minutesToday, timeLimitReached,
+    finishRound, feed, play, nap, wake, buy, equip, checkCoins, checkStageBadges,
+    activity: (id) => ACTIVITIES.find((a) => a.id === id),
+  };
+  LK.Store = Store;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,340 @@
+// End-to-end smoke test: plays through the whole app in a real browser.
+// Usage: start a static server in the repo root (e.g. `python3 -m http.server 8765`), then
+//        node tests/e2e.js [baseUrl] [screenshotDir]
+const { chromium } = require('playwright');
+const BASE = process.argv[2] || 'http://localhost:8765/';
+const OUT = process.argv[3] || null;
+
+(async () => {
+  const browser = await chromium.launch();
+  const errors = [];
+  let shotN = 0;
+  const shot = async (page, name, full) => { if (OUT) await page.waitForTimeout(450); if (OUT) await page.screenshot({ path: `${OUT}/${String(++shotN).padStart(2, '0')}-${name}.png`, fullPage: !!full }); };
+  const check = (cond, msg) => { if (!cond) { errors.push('ASSERT: ' + msg); console.log('  ✗', msg); } else console.log('  ✓', msg); };
+
+  async function newPage(viewport) {
+    const page = await browser.newPage({ viewport });
+    page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+    page.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
+    return page;
+  }
+
+  /** Answer the current quiz question. right=true picks the answer, false picks a wrong one. */
+  async function answer(page, right) {
+    const q = await page.evaluate(() => LK.games.currentQuestion);
+    if (q.input === 'letters' || (await page.$('.tiles'))) {
+      if (right) {
+        // type only the letters still missing (some may be locked in after a mistake)
+        const missing = await page.evaluate(() => [...document.querySelectorAll('.slot')].map((s) => (s.classList.contains('ok') ? '.' : '?')).join(''));
+        for (let i = 0; i < q.answer.length; i++) if (missing[i] === '?') await page.keyboard.press(q.answer[i]);
+        return q;
+      }
+      // put a wrong letter in the first open slot, then fill the rest with anything
+      const pickIdx = await page.evaluate((ans) => {
+        const slots = [...document.querySelectorAll('.slot')];
+        const i = slots.findIndex((s) => !s.classList.contains('ok'));
+        const tiles = [...document.querySelectorAll('.tile')];
+        return tiles.findIndex((t) => !t.classList.contains('used') && t.dataset.ch !== ans[i]);
+      }, q.answer);
+      if (pickIdx < 0) return answer(page, true);
+      await (await page.$$('.tile'))[pickIdx].click();
+      for (let guard = 0; guard < 20; guard++) {
+        const open = await page.evaluate(() => [...document.querySelectorAll('.slot')].some((s) => !s.classList.contains('filled')));
+        if (!open) break;
+        const t = await page.$('.tile:not(.used)');
+        if (!t) break;
+        await t.click();
+      }
+      return q;
+    }
+    if (await page.$('.keypad')) {
+      const v = right ? q.answer : String(Number(q.answer) + 1);
+      for (const ch of v) await page.keyboard.press(ch);
+      await page.keyboard.press('Enter');
+      return q;
+    }
+    const btns = await page.$$('.choice:not(:disabled)');
+    for (const b of btns) {
+      const v = await b.getAttribute('data-value');
+      if ((v === q.answer) === right) { await b.click(); return q; }
+    }
+    throw new Error('no clickable choice');
+  }
+
+  async function playQuiz(page, pattern) {
+    // pattern(i) -> 'right' | 'wrong-right' | 'wrong-wrong'
+    for (let i = 0; ; i++) {
+      await page.waitForSelector('.q-card', { timeout: 5000 });
+      const total = await page.evaluate(() => LK.games.current && LK.games.current.qs.length);
+      if (!total) break;
+      const mode = pattern(i);
+      const idx = await page.evaluate(() => LK.games.current.i);
+      if (mode === 'right') { await answer(page, true); }
+      else if (mode === 'wrong-right') { await answer(page, false); await page.waitForTimeout(1000); await answer(page, true); }
+      else { await answer(page, false); await page.waitForTimeout(1000); await answer(page, false); await page.waitForSelector('.feedback.reveal .btn-primary'); await page.click('.feedback.reveal .btn-primary'); }
+      try {
+        await page.waitForFunction((n) => !LK.games.current || LK.games.current.i > n, idx, { timeout: 8000 });
+      } catch (e) {
+        console.log('STUCK', mode, JSON.stringify(await page.evaluate(() => ({ q: LK.games.currentQuestion, att: LK.games.current.attempts, locked: LK.games.current.locked,
+          slots: [...document.querySelectorAll('.slot')].map((s) => s.textContent + '|' + s.className), tiles: [...document.querySelectorAll('.tile')].map((t) => t.dataset.ch + (t.disabled ? 'D' : '') + (t.className.includes('used') ? 'U' : '')),
+          fb: document.querySelector('.feedback') && document.querySelector('.feedback').textContent }))));
+        throw e;
+      }
+      if (!(await page.evaluate(() => LK.games.current))) { await page.waitForSelector('.results'); break; }
+    }
+  }
+
+  // ---------------- desktop run ----------------
+  console.log('Desktop flow');
+  const page = await newPage({ width: 1180, height: 900 });
+  await page.goto(BASE + '?nosw');
+  await page.waitForSelector('.onboard');
+  await shot(page, 'onboard-name');
+  check(await page.isDisabled('.onboard-nav .btn-primary'), 'Next is disabled until a name is typed');
+  await page.fill('.text-input', 'Maya');
+  await page.click('.avatar-btn:nth-child(3)');
+  await page.click('.onboard-nav .btn-primary');
+  await shot(page, 'onboard-age');
+  await page.click('.age-card:nth-child(2)');
+  await page.click('.species-btn:nth-child(5)');
+  await page.click('.color-dot:nth-child(4)');
+  await shot(page, 'onboard-buddy');
+  await page.click('.onboard-nav .btn-primary');
+  await page.fill('.text-input', 'Sparky');
+  await shot(page, 'onboard-petname');
+  await page.click('.onboard-nav .btn-primary');
+  await page.waitForSelector('.modal');
+  await shot(page, 'welcome-modal');
+  await page.click('.modal .btn-primary');
+  await page.waitForSelector('.home');
+  await shot(page, 'home', true);
+  check((await page.textContent('.me-chip')).includes('Maya'), 'home shows kid name');
+
+  // daily treasure
+  const coinsBefore = Number(await page.textContent('[data-coins]'));
+  await page.click('.daily-chest');
+  await page.waitForTimeout(300);
+  const coinsAfter = Number(await page.textContent('[data-coins]'));
+  check(coinsAfter > coinsBefore, `daily treasure gives coins (${coinsBefore} → ${coinsAfter})`);
+
+  // math lesson: perfect → hatch
+  await page.click('.act-card:has-text("Math Mania")');
+  await page.waitForSelector('.intro');
+  await shot(page, 'intro-math');
+  await page.click('.btn.huge');
+  await page.waitForSelector('.q-card');
+  await shot(page, 'math-question');
+  await playQuiz(page, () => 'right');
+  await page.waitForSelector('.results');
+  await page.waitForSelector('.overlay.hatch', { timeout: 8000 });
+  await page.waitForSelector('.overlay.hatch .btn-primary:not(.hidden)', { timeout: 8000 });
+  await shot(page, 'hatched');
+  await page.click('.overlay.hatch .btn-primary');
+  await page.waitForTimeout(400);
+  await shot(page, 'results-perfect');
+  let prof = await page.evaluate(() => LK.Store.active());
+  check(prof.pet.hatched, 'pet hatched after first lesson');
+  check(prof.levels.math === 4, `perfect round raised math level 3 → ${prof.levels.math}`);
+  check(prof.badges.perfect && prof.badges.first && prof.badges.hatch, 'first / perfect / hatch badges awarded');
+
+  // spelling with mixed mistakes
+  await page.click('text=🏠 Home');
+  await page.click('.act-card:has-text("Spell It!")');
+  await page.click('.btn.huge');
+  await page.waitForSelector('.tiles');
+  await shot(page, 'spelling');
+  await playQuiz(page, (i) => (i % 3 === 0 ? 'wrong-wrong' : i % 3 === 1 ? 'wrong-right' : 'right'));
+  await page.waitForSelector('.results');
+  prof = await page.evaluate(() => LK.Store.active());
+  check(prof.stats.spell.rounds === 1, 'spelling round recorded');
+  check(prof.levels.spell === 2, `low score lowered spelling level 3 → ${prof.levels.spell}`);
+  await page.waitForTimeout(1500);
+  await shot(page, 'results-spell');
+
+  // every other quiz activity once, mostly right
+  for (const name of ['Counting Garden', 'Word Wizard', 'Pattern Party', 'Clock Quest', 'Shapes & Colors', 'Brain Quiz']) {
+    await page.evaluate(() => LK.UI.go('home'));
+    await page.click(`.act-card:has-text("${name}")`);
+    await page.click('.btn.huge');
+    await page.waitForSelector('.q-card');
+    await shot(page, 'q-' + name.replace(/\W+/g, ''));
+    // use a hint on the first question
+    await page.click('.hint-btn');
+    await page.waitForTimeout(200);
+    await playQuiz(page, (i) => (i === 2 ? 'wrong-right' : 'right'));
+    await page.waitForSelector('.results');
+  }
+  prof = await page.evaluate(() => LK.Store.active());
+  check(Object.values(prof.stats).filter((s) => s.rounds > 0).length === 8, 'all 8 quiz activities recorded');
+
+  // number keypad at a high math level
+  await page.evaluate(() => { const p = LK.Store.active(); p.levels.math = 10; LK.games.startQuiz('math'); });
+  let sawPad = false;
+  for (let i = 0; i < 10; i++) {
+    await page.waitForSelector('.q-card');
+    if (await page.$('.keypad')) { if (!sawPad) await shot(page, 'keypad'); sawPad = true; }
+    const idx = await page.evaluate(() => LK.games.current.i);
+    await answer(page, true);
+    await page.waitForFunction((n) => !LK.games.current || LK.games.current.i > n, idx, { timeout: 8000 });
+    if (!(await page.evaluate(() => LK.games.current))) break;
+  }
+  check(sawPad, 'number keypad appears at high levels');
+
+  // memory match: solve using the deck
+  await page.evaluate(() => LK.UI.go('home'));
+  await page.click('.act-card:has-text("Memory Match")');
+  await page.click('.btn.huge');
+  await page.waitForSelector('.mem-grid');
+  await shot(page, 'memory');
+  const deck = await page.evaluate(() => LK.games.current.deck.cards.map((c) => c.pair));
+  const byPair = {};
+  deck.forEach((p, i) => (byPair[p] = (byPair[p] || []).concat(i)));
+  for (const [a, b2] of Object.values(byPair)) {
+    await page.click(`.mem-card[data-idx="${a}"]`); await page.click(`.mem-card[data-idx="${b2}"]`); await page.waitForTimeout(320);
+  }
+  await page.waitForSelector('.results', { timeout: 5000 });
+  prof = await page.evaluate(() => LK.Store.active());
+  check(prof.badges.memory, 'perfect memory game gives Elephant Memory badge');
+
+  // pet room: feed, dress up, play, nap
+  await page.evaluate(() => { LK.Store.active().coins = 500; LK.Store.active().pet.hunger = 40; LK.UI.go('pet'); });
+  await page.waitForSelector('.pet-stage');
+  await page.click('.food-btn:nth-child(4)');
+  await page.waitForTimeout(800);
+  prof = await page.evaluate(() => LK.Store.active());
+  check(prof.pet.hunger > 40 && prof.coins === 490, `feeding works (hunger ${prof.pet.hunger}, coins ${prof.coins})`);
+  await page.click('.pet-big'); await page.waitForTimeout(200);
+  await shot(page, 'pet-room');
+  await page.click('.act-btn.play');
+  await page.waitForTimeout(1500);
+  const soaps = await page.$$('.soap');
+  for (const s of soaps.slice(0, 3)) { try { await s.dispatchEvent('pointerdown'); } catch (e) { /* moved */ } }
+  await shot(page, 'bubble-game');
+  await page.waitForTimeout(9500);
+  check((await page.$('.bubble-layer')) === null, 'bubble game ends');
+  await page.click('.act-btn.nap');
+  await page.waitForSelector('.overlay.nap');
+  await shot(page, 'nap');
+  await page.click('.overlay.nap .btn');
+
+  // shop: buy & wear
+  await page.evaluate(() => LK.UI.go('shop'));
+  await page.click('.shop-item:has-text("Party Hat") .btn-buy');
+  await page.waitForSelector('.modal');
+  await shot(page, 'shop-confirm');
+  await page.click('.modal .btn-primary');
+  await page.waitForTimeout(300);
+  prof = await page.evaluate(() => LK.Store.active());
+  check(prof.owned.includes('party') && prof.pet.wear.hat === 'party', 'bought and wearing party hat');
+  await page.click('.tab:has-text("Rooms")');
+  await shot(page, 'shop-rooms');
+  await page.evaluate(() => LK.UI.go('pet'));
+  await page.click('.act-btn.wear');
+  await shot(page, 'pet-wardrobe');
+
+  // badges
+  await page.evaluate(() => LK.UI.go('badges'));
+  await shot(page, 'badges', true);
+
+  // evolution overlay: push XP over the Kid threshold and finish a lesson
+  await page.evaluate(() => { const p = LK.Store.active(); p.pet.xp = LK.Pet.xpForLevel(5) - 2; LK.games.startQuiz('quiz'); });
+  await playQuiz(page, () => 'right');
+  await page.waitForSelector('.overlay.hatch', { timeout: 8000 });
+  await shot(page, 'evolved');
+  await page.click('.overlay.hatch .btn-primary');
+  prof = await page.evaluate(() => LK.Store.active());
+  check(prof.badges.kid, 'Growing Up badge after evolving');
+
+  // parent gate (wrong then right), parent zone
+  await page.evaluate(() => LK.UI.go('home'));
+  await page.click('.nav-btn:has-text("Grown-ups")');
+  await page.waitForSelector('.gate');
+  const exp = await page.textContent('.gate .vis-big');
+  const [ga, gb] = exp.match(/(\d+) × (\d+)/).slice(1).map(Number);
+  await page.keyboard.press('1'); await page.keyboard.press('Enter');
+  check(!(await page.$('.parent')), 'wrong gate answer is rejected');
+  for (const ch of String(ga * gb)) await page.keyboard.press(ch);
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.parent');
+  await shot(page, 'parent', true);
+  // set time limit, verify break screen
+  await page.selectOption('select[aria-label="Daily time limit"]', '10');
+  await page.evaluate(() => { const p = LK.Store.active(); p.usage[LK.util.dateStr()] = 11 * 60; LK.UI.go('home'); });
+  await page.waitForSelector('.break');
+  await shot(page, 'break');
+  check(true, 'time limit shows break screen');
+  await page.evaluate(() => { const p = LK.Store.active(); p.settings.timeLimit = 0; LK.Store.save(true); });
+
+  // persistence: reload keeps everything
+  const before = await page.evaluate(() => JSON.stringify(LK.Store.active().coins));
+  await page.reload();
+  await page.waitForSelector('.home');
+  const after = await page.evaluate(() => JSON.stringify(LK.Store.active().coins));
+  check(before === after, 'progress persists after reload');
+
+  // art studio
+  await page.click('.act-card:has-text("Art Studio")');
+  await page.waitForSelector('.art-canvas');
+  await page.waitForTimeout(300);
+  const box = await (await page.$('.art-canvas')).boundingBox();
+  await page.mouse.move(box.x + 50, box.y + 50); await page.mouse.down();
+  for (let i = 0; i < 20; i++) await page.mouse.move(box.x + 50 + i * 15, box.y + 50 + Math.sin(i / 3) * 40);
+  await page.mouse.up();
+  await page.click('.tool-btn:has-text("Stamps")');
+  await page.mouse.click(box.x + 300, box.y + 200);
+  await page.click('.tool-btn:has-text("Fill")');
+  await page.click('.swatch:nth-child(4)');
+  await page.click('.tool-btn:has-text("Fill")');
+  await page.mouse.click(box.x + 10, box.y + box.height - 10);
+  await page.click('.tool-btn:has-text("Trace")');
+  await shot(page, 'art');
+
+  // second profile & switching
+  await page.evaluate(() => LK.UI.go('welcome'));
+  await page.waitForSelector('.profile-grid');
+  await shot(page, 'profiles');
+  await page.close();
+
+  // ---------------- phone run (young learner) ----------------
+  console.log('Phone flow');
+  const ctx = await browser.newContext({ ...require('playwright').devices['iPhone 13'] });
+  const ph = await ctx.newPage();
+  ph.on('pageerror', (e) => errors.push('pageerror(phone): ' + e.message));
+  await ph.goto(BASE + '?nosw');
+  await ph.waitForSelector('.onboard');
+  await ph.fill('.text-input', 'Leo');
+  await ph.click('.onboard-nav .btn-primary');
+  await ph.click('.age-card:nth-child(1)');
+  await ph.click('.onboard-nav .btn-primary');
+  await ph.click('.onboard-nav .btn-primary');
+  await ph.click('.modal .btn-primary');
+  await ph.waitForSelector('.home');
+  await shot(ph, 'phone-home', true);
+  const sw = await ph.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  check(!sw, 'no horizontal scroll on phone');
+  await ph.click('.act-card:has-text("Counting Garden")');
+  await ph.click('.btn.huge');
+  await ph.waitForSelector('.q-card');
+  await ph.click('.count-item'); await ph.click('.count-item:nth-child(2)');
+  await shot(ph, 'phone-counting');
+  await playQuiz(ph, () => 'right');
+  await ph.waitForSelector('.overlay.hatch .btn-primary:not(.hidden)', { timeout: 8000 });
+  await ph.click('.overlay.hatch .btn-primary');
+  await ph.click('text=🏠 Home');
+  await ph.click('.act-card:has-text("Spell It!")');
+  await ph.click('.btn.huge');
+  await ph.waitForSelector('.tiles');
+  await shot(ph, 'phone-spelling');
+  await ph.evaluate(() => LK.UI.go('pet'));
+  await shot(ph, 'phone-pet', true);
+  await ph.evaluate(() => LK.games.startMemory({ level: 10 }));
+  await ph.waitForSelector('.mem-grid');
+  await shot(ph, 'phone-memory');
+  const sw2 = await ph.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  check(!sw2, 'no horizontal scroll in memory (10 pairs) on phone');
+  await ctx.close();
+
+  await browser.close();
+  console.log(errors.length ? '\nFAILURES:\n' + errors.join('\n') : '\nALL E2E CHECKS PASSED');
+  process.exit(errors.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
