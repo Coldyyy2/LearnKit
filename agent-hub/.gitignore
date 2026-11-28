@@ -1,0 +1,4 @@
+node_modules/
+.env
+# Agent/environment IDs and the chat list for your own Anthropic account.
+data/

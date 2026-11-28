@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Agent Hub</title>
+  <meta name="description" content="A team of AI agents for different tasks.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Agents and chats">
+      <div class="brand">
+        <a href="#/" class="brand-link">
+          <img src="/icon.svg" alt="" width="28" height="28">
+          <span>Agent Hub</span>
+        </a>
+        <button class="icon-btn only-mobile" id="close-sidebar" aria-label="Close menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <a href="#/" class="new-chat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        New task
+      </a>
+      <nav>
+        <h2 class="side-heading">Agents</h2>
+        <ul class="agent-list" id="agent-list"></ul>
+        <h2 class="side-heading">Recent chats</h2>
+        <ul class="chat-list" id="chat-list"></ul>
+      </nav>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <main class="main" id="main">
+      <header class="topbar">
+        <button class="icon-btn only-mobile" id="open-sidebar" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="topbar-title" id="topbar-title"></div>
+        <div class="topbar-actions" id="topbar-actions"></div>
+      </header>
+      <div class="banner" id="banner" hidden></div>
+      <div class="view" id="view"></div>
+    </main>
+
+    <aside class="panel" id="panel" hidden aria-label="Files and team"></aside>
+  </div>
+
+  <dialog class="thread-dialog" id="thread-dialog">
+    <div class="thread-dialog-head">
+      <h2 id="thread-dialog-title">Teammate</h2>
+      <button class="icon-btn" id="thread-dialog-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="thread-dialog-body timeline" id="thread-dialog-body"></div>
+  </dialog>
+</body>
+</html>

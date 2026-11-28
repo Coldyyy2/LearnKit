@@ -1,0 +1,28 @@
+{
+  "name": "agent-hub",
+  "version": "1.0.0",
+  "description": "A team of AI agents for different tasks, built on Claude Managed Agents.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "setup": "node src/setup.js",
+    "demo": "AGENT_HUB_DEMO=1 node src/server.js",
+    "test": "AGENT_HUB_DEMO=1 AGENT_HUB_DEMO_SPEED=0.02 node --test test/*.test.js",
+    "typecheck": "tsc -p .",
+    "e2e": "node test/e2e.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "dompurify": "^3.5.0",
+    "marked": "^18.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
