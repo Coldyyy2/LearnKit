@@ -10,12 +10,32 @@
 
 <img src="docs/screenshots/home.png" alt="LearnKit home screen with the learning buddy, daily treasure, daily challenge and activity cards" width="860">
 
+**[📲 Download for Android](https://github.com/Coldyyy2/LearnKit/releases/latest)** · free, no ads, no account
+
 </div>
+
+---
+
+## 📲 Install
+
+<img src="docs/install-qr.png" width="150" align="right" alt="QR code that opens the latest LearnKit release on GitHub">
+
+**On an Android phone or tablet** (Android 7.0 or newer):
+
+1. Open the **[latest release](https://github.com/Coldyyy2/LearnKit/releases/latest)** on the device, or scan the QR code with its camera.
+2. Under **Assets**, tap **`LearnKit-x.y.z.apk`** to download it, then open the downloaded file.
+3. Android asks to allow installing apps from your browser or Files app: allow it once.
+4. LearnKit isn't from the Play Store, so Play Protect may show a warning. Choose **Install anyway**.
+
+**Updating:** install a newer APK from the releases page over the old app. Progress stays, because every release is signed with the same key.
+
+**Other devices:** download the release's **Source code (zip)**, unzip it, and open `index.html` in a browser. Everything works offline. To get it as an app on an iPhone, iPad or computer, host the folder on any website (see [Quick start](#-quick-start)) and use the browser's **Add to Home Screen** or **Install** button.
 
 ---
 
 ## 📚 Contents
 
+- [Install](#-install)
 - [Quick start](#-quick-start)
 - [English & Polish](#-languages-english-and-polish)
 - [Activities](#-activities)
@@ -303,7 +323,7 @@ The layout adapts to any screen size and has big touch targets. It can also be u
 
 LearnKit also comes as an Android app for phones and tablets with **Android 7.0 or newer**.
 
-**Installing:** copy `LearnKit-1.1.0.apk` to the device and open it. Android asks you to allow installing apps from that source (your browser or Files app). Because the app doesn't come from the Play Store, Play Protect may show a warning first.
+**Installing:** download the APK from the [latest release](https://github.com/Coldyyy2/LearnKit/releases/latest) (see [Install](#-install)). Android asks you to allow installing apps from that source (your browser or Files app). Because the app doesn't come from the Play Store, Play Protect may show a warning first.
 
 The app is a small native shell (one Java file) around the same web app, so everything above works the same:
 
