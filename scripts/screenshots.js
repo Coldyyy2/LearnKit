@@ -14,8 +14,9 @@ function seed() {
   p.pet.hatched = true;
   p.pet.xp = LK.Pet.xpForLevel(6) + 120;
   p.pet.hunger = 78; p.pet.fun = 92; p.pet.energy = 64;
-  p.pet.wear = { hat: 'party', glasses: null, neck: 'scarf' };
-  p.owned.push('party', 'scarf', 'round', 'beach', 'space');
+  p.pet.wear = { hat: 'party', glasses: null, neck: 'scarf', back: null, hand: 'balloon', fx: null };
+  p.pet.look = { pattern: 'none', patternColor: 'auto', eyes: 'sparkle', eyeColor: 'gold', cheeks: 'blush' };
+  p.owned.push('party', 'scarf', 'round', 'balloon', 'fairy', 'wand', 'sparkles', 'beach', 'space');
   p.coins = 186; p.totalStars = 41;
   p.streak = { count: 5, best: 5, last: LK.util.dateStr() };
   p.levels = { math: 4, count: 3, spell: 3, words: 4, patterns: 5, clock: 6, shapes: 5, quiz: 5, memory: 4, art: 3 };
@@ -98,13 +99,18 @@ function seed() {
 
   await page.evaluate(() => LK.UI.go('pet'));
   await shot(page, 'buddy-room');
-  await page.click('.act-btn.wear');
-  await page.evaluate(() => { const p = LK.Store.active(); LK.Store.equip(p, 'space', []); LK.UI.go('pet'); });
-  await page.click('.act-btn.wear');
+  await page.evaluate(() => { const p = LK.Store.active(); LK.Store.equip(p, 'space', []); Object.assign(p.pet.wear, { hat: null, back: 'fairy', hand: 'wand', fx: 'sparkles' }); LK.UI.go('pet'); });
   await shot(page, 'buddy-space');
+  await page.evaluate(() => { const p = LK.Store.active(); LK.Store.equip(p, 'meadow', []); Object.assign(p.pet.wear, { hat: 'party', back: null, hand: 'balloon', fx: null }); });
 
-  await page.evaluate(() => LK.UI.go('shop'));
-  await shot(page, 'shop');
+  // ---------- Style Studio ----------
+  await page.evaluate(() => LK.UI.go('shop', { tab: 'color' }));
+  await shot(page, 'studio-colors');
+  await page.evaluate(() => LK.UI.go('shop', { tab: 'eyes' }));
+  await shot(page, 'studio-eyes');
+  await page.evaluate(() => LK.UI.go('shop', { tab: 'hat' }));
+  await page.click('.opt[data-item="wizard"]');
+  await shot(page, 'studio-try');
 
   await page.evaluate(() => { const p = LK.Store.active(); const Q = LK.Store.quests(p); Q.list[0].progress = 11; Q.list[1].progress = Q.list[1].target; LK.UI.go('home'); });
   await page.evaluate(() => document.querySelector('.quests').scrollIntoView({ block: 'center' }));
@@ -125,7 +131,7 @@ function seed() {
 
   // evolution overlay (legendary)
   await page.evaluate(() => {
-    const p = LK.Store.active(); p.pet.xp = LK.Pet.xpForLevel(15) + 10; p.pet.wear = { hat: 'crown', glasses: null, neck: 'cape' };
+    const p = LK.Store.active(); p.pet.xp = LK.Pet.xpForLevel(15) + 10; p.pet.wear = { hat: 'crown', glasses: null, neck: null, back: 'cape', hand: 'trophy', fx: null };
     LK.UI.go('home');
   });
   await page.evaluate(() => {
@@ -187,6 +193,31 @@ function seed() {
   await shot(page, 'phone-words');
   await page.evaluate(() => LK.UI.go('pet'));
   await shot(page, 'phone-buddy');
+  await page.evaluate(() => LK.UI.go('shop', { tab: 'back' }));
+  await page.click('.opt[data-item="fairy"]');
+  await shot(page, 'phone-studio');
+  await ctx.close();
+
+  // ---------- a gallery of buddies (README) ----------
+  ({ ctx, page } = await open({ viewport: { width: 1200, height: 238 }, deviceScaleFactor: 2 }, true));
+  await page.evaluate(() => {
+    const L = (o) => Object.assign({ pattern: 'none', patternColor: 'auto', eyes: 'round', eyeColor: 'brown', cheeks: 'blush' }, o);
+    const pets = [
+      { species: 'cat', color: 'orange', look: L({ pattern: 'stripes', eyes: 'cat', eyeColor: 'green' }), wear: { hat: 'wizard', hand: 'wand' } },
+      { species: 'pup', color: 'snow', look: L({ pattern: 'patches', patternColor: 'brown', eyes: 'sparkle', eyeColor: 'blue' }), wear: { neck: 'bandana', hand: 'balloon' } },
+      { species: 'bunny', color: 'rainbow', look: L({ eyes: 'lashes', eyeColor: 'purple', cheeks: 'hearts' }), wear: { back: 'fairy', hat: 'flower', fx: 'sparkles' } },
+      { species: 'bear', color: 'cocoa', look: L({ eyes: 'button', cheeks: 'freckles' }), wear: { hat: 'chef', hand: 'icecream' } },
+      { species: 'dragon', color: 'galaxy', look: L({ pattern: 'stars', patternColor: 'gold', eyes: 'sparkle', eyeColor: 'gold' }), wear: { hat: 'astronaut', back: 'jetpack' } },
+      { species: 'unicorn', color: 'mint', look: L({ pattern: 'hearts', patternColor: 'pink', eyes: 'sparkle', eyeColor: 'pink' }), wear: { neck: 'lei', fx: 'lovehearts' } },
+    ];
+    document.body.innerHTML = '';
+    const row = LK.util.h('div', { class: 'gallery-row' }, pets.map((x) => LK.util.h('div', { class: 'gallery-pet', html: LK.Pet.svg(Object.assign({ hatched: true, xp: LK.Pet.xpForLevel(8), name: '' }, x), { mood: 'happy', cls: 'bob' }) })));
+    const css = document.createElement('style');
+    css.textContent = 'body{margin:0;background:linear-gradient(180deg,#e3f6ff,#fff4e6)} .gallery-row{display:flex;justify-content:center;gap:4px;padding:24px 16px} .gallery-pet{width:190px;height:190px} .pet-svg *{animation:none!important}';
+    document.head.appendChild(css);
+    document.body.appendChild(row);
+  });
+  await shot(page, 'buddy-gallery');
   await ctx.close();
 
   // ---------- Polish ----------

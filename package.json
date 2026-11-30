@@ -1,11 +1,11 @@
 {
   "name": "learnkit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A playful learning app for kids aged 4-10 (English & Polish) with an offline AI learning buddy.",
   "private": true,
   "scripts": {
     "start": "python3 -m http.server 8765",
-    "test": "node --test tests/content.test.js tests/i18n.test.js tests/brain.test.js",
+    "test": "node --test tests/content.test.js tests/i18n.test.js tests/brain.test.js tests/pet.test.js",
     "e2e": "node tests/e2e.js http://localhost:8765/",
     "screenshots": "node scripts/screenshots.js http://localhost:8765/",
     "train": "node scripts/train-brain.js",

@@ -27,35 +27,73 @@
   };
   const AVATARS = ['🦸', '🧚', '🧑‍🚀', '🥷', '🧜', '🦖', '🐯', '🦊', '🐼', '🦄', '🐸', '🐵', '🤖', '👑', '🌟', '⚽'];
 
+  // Everything for the Style Studio. lvl = buddy level needed to buy it. Drawings live in js/pet-items.js.
   const SHOP = [
     // hats
-    { id: 'party', slot: 'hat', name: 'Party Hat', icon: '🥳', price: 25, lvl: 1 },
-    { id: 'bow', slot: 'hat', name: 'Big Bow', icon: '🎀', price: 25, lvl: 1 },
-    { id: 'flower', slot: 'hat', name: 'Flower', icon: '🌸', price: 30, lvl: 1 },
-    { id: 'cap', slot: 'hat', name: 'Cool Cap', icon: '🧢', price: 40, lvl: 2 },
-    { id: 'beanie', slot: 'hat', name: 'Cozy Beanie', icon: '🧶', price: 45, lvl: 3 },
-    { id: 'tophat', slot: 'hat', name: 'Top Hat', icon: '🎩', price: 70, lvl: 4 },
-    { id: 'wizard', slot: 'hat', name: 'Wizard Hat', icon: '🧙', price: 90, lvl: 6 },
-    { id: 'crown', slot: 'hat', name: 'Royal Crown', icon: '👑', price: 150, lvl: 8 },
+    { id: 'party', slot: 'hat', icon: '🥳', price: 25, lvl: 1 },
+    { id: 'bow', slot: 'hat', icon: '🎀', price: 25, lvl: 1 },
+    { id: 'flower', slot: 'hat', icon: '🌸', price: 30, lvl: 1 },
+    { id: 'cap', slot: 'hat', icon: '🧢', price: 40, lvl: 2 },
+    { id: 'chef', slot: 'hat', icon: '👨‍🍳', price: 45, lvl: 2 },
+    { id: 'beanie', slot: 'hat', icon: '🧶', price: 45, lvl: 3 },
+    { id: 'headphones', slot: 'hat', icon: '🎧', price: 60, lvl: 3 },
+    { id: 'pirate', slot: 'hat', icon: '🏴‍☠️', price: 70, lvl: 4 },
+    { id: 'tophat', slot: 'hat', icon: '🎩', price: 70, lvl: 4 },
+    { id: 'wizard', slot: 'hat', icon: '🧙', price: 90, lvl: 6 },
+    { id: 'astronaut', slot: 'hat', icon: '🧑‍🚀', price: 120, lvl: 7 },
+    { id: 'crown', slot: 'hat', icon: '👑', price: 150, lvl: 8 },
     // glasses
-    { id: 'round', slot: 'glasses', name: 'Smart Specs', icon: '👓', price: 30, lvl: 1 },
-    { id: 'hearts', slot: 'glasses', name: 'Heart Eyes', icon: '😍', price: 45, lvl: 2 },
-    { id: 'shades', slot: 'glasses', name: 'Sunglasses', icon: '🕶️', price: 60, lvl: 3 },
-    { id: 'stars', slot: 'glasses', name: 'Star Glasses', icon: '🤩', price: 80, lvl: 5 },
+    { id: 'round', slot: 'glasses', icon: '👓', price: 30, lvl: 1 },
+    { id: 'goggles', slot: 'glasses', icon: '🥽', price: 40, lvl: 2 },
+    { id: 'hearts', slot: 'glasses', icon: '😍', price: 45, lvl: 2 },
+    { id: 'mask', slot: 'glasses', icon: '🦹', price: 55, lvl: 3 },
+    { id: 'shades', slot: 'glasses', icon: '🕶️', price: 60, lvl: 3 },
+    { id: '3d', slot: 'glasses', icon: '🎬', price: 50, lvl: 4 },
+    { id: 'stars', slot: 'glasses', icon: '🤩', price: 80, lvl: 5 },
+    { id: 'monocle', slot: 'glasses', icon: '🧐', price: 90, lvl: 6 },
     // neck
-    { id: 'bowtie', slot: 'neck', name: 'Bow Tie', icon: '🎗️', price: 30, lvl: 1 },
-    { id: 'scarf', slot: 'neck', name: 'Snug Scarf', icon: '🧣', price: 40, lvl: 2 },
-    { id: 'necklace', slot: 'neck', name: 'Candy Beads', icon: '📿', price: 55, lvl: 3 },
-    { id: 'medal', slot: 'neck', name: 'Gold Medal', icon: '🏅', price: 100, lvl: 6 },
-    { id: 'cape', slot: 'neck', name: 'Hero Cape', icon: '🦸', price: 120, lvl: 7 },
+    { id: 'bowtie', slot: 'neck', icon: '🎗️', price: 30, lvl: 1 },
+    { id: 'bandana', slot: 'neck', icon: '🧡', price: 30, lvl: 1 },
+    { id: 'scarf', slot: 'neck', icon: '🧣', price: 40, lvl: 2 },
+    { id: 'bell', slot: 'neck', icon: '🔔', price: 40, lvl: 2 },
+    { id: 'necklace', slot: 'neck', icon: '📿', price: 55, lvl: 3 },
+    { id: 'tie', slot: 'neck', icon: '👔', price: 50, lvl: 3 },
+    { id: 'lei', slot: 'neck', icon: '🌺', price: 60, lvl: 4 },
+    { id: 'medal', slot: 'neck', icon: '🏅', price: 100, lvl: 6 },
+    // on the back
+    { id: 'backpack', slot: 'back', icon: '🎒', price: 50, lvl: 2 },
+    { id: 'fairy', slot: 'back', icon: '🧚', price: 80, lvl: 4 },
+    { id: 'butterfly', slot: 'back', icon: '🦋', price: 90, lvl: 5 },
+    { id: 'cape', slot: 'back', icon: '🦸', price: 120, lvl: 7 },
+    { id: 'angel', slot: 'back', icon: '😇', price: 130, lvl: 8 },
+    { id: 'jetpack', slot: 'back', icon: '🚀', price: 150, lvl: 9 },
+    // held in a paw
+    { id: 'balloon', slot: 'hand', icon: '🎈', price: 20, lvl: 1 },
+    { id: 'lollipop', slot: 'hand', icon: '🍭', price: 25, lvl: 1 },
+    { id: 'flowers', slot: 'hand', icon: '💐', price: 30, lvl: 2 },
+    { id: 'icecream', slot: 'hand', icon: '🍦', price: 30, lvl: 2 },
+    { id: 'book', slot: 'hand', icon: '📘', price: 35, lvl: 3 },
+    { id: 'flag', slot: 'hand', icon: '🚩', price: 40, lvl: 3 },
+    { id: 'wand', slot: 'hand', icon: '🪄', price: 80, lvl: 5 },
+    { id: 'trophy', slot: 'hand', icon: '🏆', price: 120, lvl: 8 },
+    // magic around the buddy
+    { id: 'bubbles', slot: 'fx', icon: '🫧', price: 40, lvl: 2 },
+    { id: 'notes', slot: 'fx', icon: '🎵', price: 50, lvl: 3 },
+    { id: 'lovehearts', slot: 'fx', icon: '💕', price: 60, lvl: 4 },
+    { id: 'snow', slot: 'fx', icon: '❄️', price: 70, lvl: 5 },
+    { id: 'sparkles', slot: 'fx', icon: '✨', price: 90, lvl: 6 },
+    { id: 'rainbow', slot: 'fx', icon: '🌈', price: 130, lvl: 9 },
     // rooms
-    { id: 'meadow', slot: 'room', name: 'Sunny Meadow', icon: '🌼', price: 0, lvl: 1 },
-    { id: 'beach', slot: 'room', name: 'Beach Day', icon: '🏖️', price: 60, lvl: 2 },
-    { id: 'candy', slot: 'room', name: 'Candy Land', icon: '🍭', price: 80, lvl: 3 },
-    { id: 'ocean', slot: 'room', name: 'Under the Sea', icon: '🐠', price: 100, lvl: 4 },
-    { id: 'space', slot: 'room', name: 'Outer Space', icon: '🚀', price: 120, lvl: 5 },
-    { id: 'castle', slot: 'room', name: 'Magic Castle', icon: '🏰', price: 160, lvl: 7 },
+    { id: 'meadow', slot: 'room', icon: '🌼', price: 0, lvl: 1 },
+    { id: 'beach', slot: 'room', icon: '🏖️', price: 60, lvl: 2 },
+    { id: 'forest', slot: 'room', icon: '🌲', price: 70, lvl: 3 },
+    { id: 'candy', slot: 'room', icon: '🍭', price: 80, lvl: 3 },
+    { id: 'ocean', slot: 'room', icon: '🐠', price: 100, lvl: 4 },
+    { id: 'space', slot: 'room', icon: '🚀', price: 120, lvl: 5 },
+    { id: 'winter', slot: 'room', icon: '⛄', price: 140, lvl: 6 },
+    { id: 'castle', slot: 'room', icon: '🏰', price: 160, lvl: 7 },
   ];
+  const SLOTS = ['hat', 'glasses', 'neck', 'back', 'hand', 'fx'];
   const FOOD = [
     { id: 'apple', name: 'Apple', icon: '🍎', price: 3, hunger: 15, fun: 2 },
     { id: 'carrot', name: 'Carrot', icon: '🥕', price: 3, hunger: 15, fun: 1 },
@@ -94,6 +132,8 @@
     { id: 'speedster', icon: '⚡', name: 'Speedster', desc: 'Score 15 in a Lightning Round' },
     { id: 'bilingual', icon: '🌍', name: 'Bilingual', desc: 'Finish lessons in English and Polish' },
     { id: 'curious', icon: '💬', name: 'Curious Mind', desc: 'Ask your buddy 10 questions' },
+    { id: 'makeover', icon: '🎨', name: 'Makeover', desc: 'Change how your buddy looks' },
+    { id: 'collector', icon: '🧺', name: 'Collector', desc: 'Own 15 things for your buddy' },
   ];
 
   // ---------- translated names ----------
@@ -261,8 +301,13 @@
     if (!p.owned.includes('meadow')) p.owned.push('meadow');
     p.settings = Object.assign({ sound: true, voice: true, readAloud: tier === 1, autoLevel: true, timeLimit: 0, extraMinutes: {}, music: false, chat: true }, p.settings);
     if (!p.pet) p.pet = LK.Pet.newPet('cat', 'pink', 'Buddy');
-    p.pet.wear = Object.assign({ hat: null, glasses: null, neck: null }, p.pet.wear);
-    p.pet.room = p.pet.room || 'meadow';
+    p.pet.wear = Object.assign({}, LK.Pet.EMPTY_WEAR, p.pet.wear);
+    // the cape used to be worn on the neck; it now has its own place on the back
+    if (p.pet.wear.neck === 'cape') { p.pet.wear.neck = null; if (!p.pet.wear.back) p.pet.wear.back = 'cape'; }
+    SLOTS.forEach((slot) => { const id = p.pet.wear[slot]; if (id && !SHOP.some((x) => x.slot === slot && x.id === id)) p.pet.wear[slot] = null; });
+    p.pet.look = LK.Pet.lookOf(p.pet);
+    if (!LK.Pet.isColor(p.pet.color)) p.pet.color = 'pink';
+    p.pet.room = SHOP.some((x) => x.slot === 'room' && x.id === p.pet.room) ? p.pet.room : 'meadow';
     p.lightning = Object.assign({ best: 0, plays: 0 }, p.lightning);
     p.langs = Array.isArray(p.langs) ? p.langs : [];
     return p;
@@ -465,8 +510,33 @@
     p.owned.push(it.id);
     const got = [];
     equip(p, it.id, got);
+    if (p.owned.filter((id) => id !== 'meadow').length >= 15) award(p, 'collector', got);
     save();
-    return { ok: true, badges: got };
+    return { ok: true, badges: got.filter(Boolean) };
+  }
+  /** Take something off (hat, glasses, ...). */
+  function unequip(p, slot) {
+    if (!SLOTS.includes(slot)) return false;
+    p.pet.wear[slot] = null;
+    save();
+    return true;
+  }
+  /** Change how the buddy looks: free, but some colours need a buddy level. */
+  function setLook(p, key, value) {
+    const pet = p.pet;
+    if (key === 'color') {
+      if (!LK.Pet.isColor(value)) return { ok: false, reason: 'unknown' };
+      const need = LK.Pet.COLOR_LOCK[value] || 1;
+      if (LK.Pet.levelFromXp(pet.xp) < need) return { ok: false, reason: 'level', lvl: need };
+      pet.color = value;
+    } else {
+      if (!LK.Pet.LOOKS[key] || !LK.Pet.LOOKS[key].includes(value)) return { ok: false, reason: 'unknown' };
+      pet.look = Object.assign(LK.Pet.lookOf(pet), { [key]: value });
+    }
+    const got = [];
+    award(p, 'makeover', got);
+    save();
+    return { ok: true, badges: got.filter(Boolean) };
   }
   function equip(p, itemId, got) {
     const it = SHOP.find((x) => x.id === itemId);
@@ -481,14 +551,14 @@
   }
 
   const Store = {
-    data: null, KEY, ACTIVITIES, TIERS, AVATARS, SHOP, FOOD, BADGES,
+    data: null, KEY, ACTIVITIES, TIERS, AVATARS, SHOP, SLOTS, FOOD, BADGES,
     init() { this.data = load(); LK.i18n.set(this.data.lang); return this; },
     save, active, setActive, addProfile, deleteProfile, newProfile, migrateProfile, award, checkIn,
     dailyReward, canClaimDaily, claimDaily, dailyChallenge, addUsage, minutesToday, timeLimitReached,
     finishRound, finishLightning, chatEvent, quests, questEvent, questText, claimQuest, claimQuestBonus, QUEST_BONUS,
     actName, actBlurb, itemName, tierName, badgeText,
     setLang(lang) { LK.i18n.set(lang); this.data.lang = LK.i18n.lang; save(true); },
-    feed, play, nap, wake, buy, equip, checkCoins, checkStageBadges,
+    feed, play, nap, wake, buy, equip, unequip, setLook, checkCoins, checkStageBadges,
     activity: (id) => ACTIVITIES.find((a) => a.id === id),
   };
   LK.Store = Store;

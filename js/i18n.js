@@ -14,7 +14,7 @@
 
   const EN = {
     'lang.name': 'English', 'lang.label': 'Language',
-    'nav.home': 'Learn', 'nav.pet': 'Buddy', 'nav.shop': 'Shop', 'nav.badges': 'Badges', 'nav.grownups': 'Grown-ups',
+    'nav.home': 'Learn', 'nav.pet': 'Buddy', 'nav.shop': 'Style', 'nav.badges': 'Badges', 'nav.grownups': 'Grown-ups',
     'top.switch': 'Switch learner', 'top.streak': 'Days in a row', 'top.stars': 'Stars', 'top.coins': 'Coins', 'back': 'Back', 'ok': 'OK', 'cancel': 'Cancel', 'save': 'Save',
 
     'welcome.who': "Who's learning today?", 'welcome.add': 'Add learner', 'reason.add': 'add a new learner', 'reason.limit': 'change the time limit', 'reason.default': 'open the grown-up area',
@@ -111,7 +111,7 @@
     'chat.full': ['I\'m so full I could pop! 🎈', 'No more, my tummy is full!'],
     'chat.pet': ['Hehe, that tickles!', 'I love you too! 💖', '*happy wiggle*', 'Purr-fect!'],
 
-    'shop.title': '🛍️ Buddy Shop', 'shop.tipEgg': 'Tip: hatch your egg first so your buddy can try things on!', 'shop.tip': 'Earn coins by learning. Higher buddy levels unlock fancier things!',
+    'shop.title': '✨ Style Studio', 'shop.tipEgg': 'Tip: hatch your egg first so your buddy can try things on!', 'shop.tip': 'Tap anything to try it on! Earn coins by learning; higher buddy levels unlock fancier things.',
     'shop.hat': '🎩 Hats', 'shop.glasses': '👓 Glasses', 'shop.neck': '🎀 Neck', 'shop.room': '🏠 Rooms',
     'shop.using': '✓ Using', 'shop.wearing': '✓ Wearing', 'shop.use': 'Use', 'shop.wear': 'Wear', 'shop.locked': '🔒 Buddy Lv {n}',
     'shop.poorT': 'Not enough coins yet', 'shop.poorB': 'You need {n} more coins. Play a lesson to earn more!', 'shop.buyT': 'Buy {item}?', 'shop.buyB': 'It costs {p} coins. You have {c}.',
@@ -120,6 +120,25 @@
     'item.round': 'Smart Specs', 'item.hearts': 'Heart Eyes', 'item.shades': 'Sunglasses', 'item.stars': 'Star Glasses',
     'item.bowtie': 'Bow Tie', 'item.scarf': 'Snug Scarf', 'item.necklace': 'Candy Beads', 'item.medal': 'Gold Medal', 'item.cape': 'Hero Cape',
     'item.meadow': 'Sunny Meadow', 'item.beach': 'Beach Day', 'item.candy': 'Candy Land', 'item.ocean': 'Under the Sea', 'item.space': 'Outer Space', 'item.castle': 'Magic Castle',
+    'item.chef': 'Chef Hat', 'item.headphones': 'Headphones', 'item.pirate': 'Pirate Hat', 'item.astronaut': 'Space Helmet',
+    'item.goggles': 'Swim Goggles', 'item.mask': 'Hero Mask', 'item.3d': '3D Glasses', 'item.monocle': 'Fancy Monocle',
+    'item.bandana': 'Bandana', 'item.bell': 'Jingle Bell', 'item.tie': 'Smart Tie', 'item.lei': 'Flower Garland',
+    'item.backpack': 'Backpack', 'item.fairy': 'Fairy Wings', 'item.butterfly': 'Butterfly Wings', 'item.angel': 'Angel Wings', 'item.jetpack': 'Jetpack',
+    'item.balloon': 'Balloon', 'item.lollipop': 'Lollipop', 'item.flowers': 'Flowers', 'item.icecream': 'Ice Cream', 'item.book': 'Favorite Book', 'item.flag': 'Flag', 'item.wand': 'Magic Wand', 'item.trophy': 'Trophy',
+    'item.bubbles': 'Bubbles', 'item.notes': 'Music', 'item.lovehearts': 'Floating Hearts', 'item.snow': 'Snowflakes', 'item.sparkles': 'Sparkles', 'item.rainbow': 'Rainbow',
+    'item.forest': 'Green Forest', 'item.winter': 'Winter Wonderland',
+    'shop.color': '🎨 Color', 'shop.pattern': '🐾 Pattern', 'shop.eyes': '👀 Face', 'shop.back': '🎒 Back', 'shop.hand': '🎈 Hold', 'shop.fx': '✨ Magic',
+    'studio.none': 'None', 'studio.trying': 'Trying on: {item}', 'studio.buy': 'Buy for 🪙 {p}', 'studio.needLvl': '🔒 Unlocks when {pet} reaches level {n}', 'studio.poor': 'You need 🪙 {n} more',
+    'studio.surprise': '🎲 Surprise me!', 'studio.undo': '↶ Undo', 'studio.photo': '📸 Photo', 'studio.photoSaved': 'Photo saved! 📸',
+    'studio.patternColor': 'Pattern color', 'studio.eyes': 'Eyes', 'studio.eyeColor': 'Eye color', 'studio.cheeks': 'Cheeks', 'studio.colorLocked': '🔒 This color unlocks at buddy level {n}', 'studio.free': 'Free!', 'studio.owned': 'Yours',
+    'color.pink': 'Pink', 'color.blue': 'Blue', 'color.green': 'Green', 'color.purple': 'Purple', 'color.orange': 'Orange', 'color.yellow': 'Yellow', 'color.teal': 'Teal', 'color.red': 'Red',
+    'color.peach': 'Peach', 'color.lime': 'Lime', 'color.mint': 'Mint', 'color.lilac': 'Lilac', 'color.cocoa': 'Cocoa', 'color.snow': 'Snow White', 'color.midnight': 'Midnight', 'color.gold': 'Gold', 'color.rainbow': 'Rainbow', 'color.galaxy': 'Galaxy',
+    'pattern.none': 'Plain', 'pattern.spots': 'Spots', 'pattern.stripes': 'Stripes', 'pattern.patches': 'Patches', 'pattern.hearts': 'Hearts', 'pattern.stars': 'Stars',
+    'pcolor.auto': 'Matching', 'pcolor.white': 'White', 'pcolor.pink': 'Pink', 'pcolor.gold': 'Gold', 'pcolor.brown': 'Brown', 'pcolor.purple': 'Purple',
+    'eyes.round': 'Bright', 'eyes.sparkle': 'Sparkly', 'eyes.lashes': 'Lashes', 'eyes.button': 'Button', 'eyes.cat': 'Cat eyes',
+    'ecolor.brown': 'Brown', 'ecolor.blue': 'Blue', 'ecolor.green': 'Green', 'ecolor.purple': 'Purple', 'ecolor.pink': 'Pink', 'ecolor.gold': 'Gold',
+    'cheeks.blush': 'Rosy', 'cheeks.hearts': 'Hearts', 'cheeks.freckles': 'Freckles', 'cheeks.none': 'None',
+    'pet.looksNew': ['Ooh, I love it! 💖', 'Look at me now!', 'So stylish! ✨', 'Do I look cool?'],
     'food.apple': 'Apple', 'food.carrot': 'Carrot', 'food.sandwich': 'Sandwich', 'food.pizza': 'Pizza', 'food.cookie': 'Cookie', 'food.icecream': 'Ice Cream',
 
     'badges.title': '🏅 My Badges', 'badge.new': 'New badge!', 'stat.badges': 'Badges', 'stat.lessons': 'Lessons', 'stat.right': 'Right answers', 'stat.run': 'Best run', 'stat.dayStreak': 'Best day streak', 'stat.stars': 'Stars', 'stat.lightning': 'Lightning best',
@@ -131,7 +150,7 @@
     'b.legend': ['Legendary', 'Buddy becomes Legendary'], 'b.level5': ['Level 5', 'Reach level 5 in any activity'], 'b.level10': ['Max Level', 'Reach level 10 in any activity'],
     'b.rich': ['Treasure Chest', 'Have 200 coins at once'], 'b.artist': ['Artist', 'Save a drawing in Art Studio'], 'b.memory': ['Elephant Memory', 'Win Memory Match with 3 stars'],
     'b.daily': ['Challenge Accepted', 'Complete a daily challenge'], 'b.answers100': ['100 Right Answers', 'Answer 100 questions correctly'], 'b.answers500': ['500 Right Answers', 'Answer 500 questions correctly'],
-    'b.curious': ['Curious Mind', 'Ask your buddy 10 questions'], 'b.quests': ['Quest Master', 'Finish all daily quests in one day'], 'b.speedster': ['Speedster', 'Score 15 in a Lightning Round'], 'b.bilingual': ['Bilingual', 'Finish lessons in English and Polish'],
+    'b.curious': ['Curious Mind', 'Ask your buddy 10 questions'], 'b.makeover': ['Makeover', 'Change how your buddy looks'], 'b.collector': ['Collector', 'Own 15 things for your buddy'], 'b.quests': ['Quest Master', 'Finish all daily quests in one day'], 'b.speedster': ['Speedster', 'Score 15 in a Lightning Round'], 'b.bilingual': ['Bilingual', 'Finish lessons in English and Polish'],
 
     'gate.title': 'Grown-ups only', 'gate.ask': 'To {reason}, please answer:', 'gate.wrong': "That's not right. Try again.", 'gate.help': 'Ask a grown-up for help!',
 
@@ -170,7 +189,7 @@
 
   const PL = {
     'lang.name': 'Polski', 'lang.label': 'Język',
-    'nav.home': 'Nauka', 'nav.pet': 'Pupil', 'nav.shop': 'Sklep', 'nav.badges': 'Odznaki', 'nav.grownups': 'Rodzice',
+    'nav.home': 'Nauka', 'nav.pet': 'Pupil', 'nav.shop': 'Wygląd', 'nav.badges': 'Odznaki', 'nav.grownups': 'Rodzice',
     'top.switch': 'Zmień gracza', 'top.streak': 'Dni z rzędu', 'top.stars': 'Gwiazdki', 'top.coins': 'Monety', 'back': 'Wstecz', 'ok': 'OK', 'cancel': 'Anuluj', 'save': 'Zapisz',
 
     'welcome.who': 'Kto dziś się uczy?', 'welcome.add': 'Dodaj gracza', 'reason.add': 'dodać nowego gracza', 'reason.limit': 'zmienić limit czasu', 'reason.default': 'otworzyć strefę rodzica',
@@ -267,7 +286,7 @@
     'chat.full': ['Pękam z sytości! 🎈', 'Już nie mogę, brzuszek pełny!'],
     'chat.pet': ['Hihi, łaskocze!', 'Też cię kocham! 💖', '*radosne podskoki*', 'Mrrr, cudownie!'],
 
-    'shop.title': '🛍️ Sklep pupila', 'shop.tipEgg': 'Wskazówka: najpierw wykluj jajko, żeby pupil mógł przymierzać rzeczy!', 'shop.tip': 'Zdobywaj monety, ucząc się. Wyższy poziom pupila odblokowuje lepsze rzeczy!',
+    'shop.title': '✨ Przebieralnia', 'shop.tipEgg': 'Wskazówka: najpierw wykluj jajko, żeby pupil mógł przymierzać rzeczy!', 'shop.tip': 'Dotknij, żeby przymierzyć! Monety zdobywasz, ucząc się, a wyższy poziom pupila odblokowuje lepsze rzeczy.',
     'shop.hat': '🎩 Czapki', 'shop.glasses': '👓 Okulary', 'shop.neck': '🎀 Szyja', 'shop.room': '🏠 Pokoje',
     'shop.using': '✓ Wybrany', 'shop.wearing': '✓ Założone', 'shop.use': 'Wybierz', 'shop.wear': 'Załóż', 'shop.locked': '🔒 Pupil poz. {n}',
     'shop.poorT': 'Jeszcze za mało monet', 'shop.poorB': 'Potrzebujesz jeszcze: 🪙 {n}. Zagraj lekcję, żeby zdobyć więcej!', 'shop.buyT': 'Kupić: {item}?', 'shop.buyB': 'Cena: 🪙 {p}. Masz: 🪙 {c}.',
@@ -276,6 +295,25 @@
     'item.round': 'Okulary mądrali', 'item.hearts': 'Serduszkowe okulary', 'item.shades': 'Okulary słoneczne', 'item.stars': 'Gwiazdkowe okulary',
     'item.bowtie': 'Muszka', 'item.scarf': 'Szalik', 'item.necklace': 'Cukierkowe korale', 'item.medal': 'Złoty medal', 'item.cape': 'Peleryna bohatera',
     'item.meadow': 'Słoneczna łąka', 'item.beach': 'Dzień na plaży', 'item.candy': 'Cukierkowa kraina', 'item.ocean': 'Podwodny świat', 'item.space': 'Kosmos', 'item.castle': 'Magiczny zamek',
+    'item.chef': 'Czapka kucharza', 'item.headphones': 'Słuchawki', 'item.pirate': 'Kapelusz pirata', 'item.astronaut': 'Kask kosmonauty',
+    'item.goggles': 'Okularki do pływania', 'item.mask': 'Maska bohatera', 'item.3d': 'Okulary 3D', 'item.monocle': 'Elegancki monokl',
+    'item.bandana': 'Chustka', 'item.bell': 'Dzwoneczek', 'item.tie': 'Elegancki krawat', 'item.lei': 'Girlanda z kwiatów',
+    'item.backpack': 'Plecak', 'item.fairy': 'Skrzydła wróżki', 'item.butterfly': 'Skrzydła motyla', 'item.angel': 'Skrzydła anioła', 'item.jetpack': 'Plecak odrzutowy',
+    'item.balloon': 'Balonik', 'item.lollipop': 'Lizak', 'item.flowers': 'Bukiet kwiatów', 'item.icecream': 'Lody', 'item.book': 'Ulubiona książka', 'item.flag': 'Chorągiewka', 'item.wand': 'Magiczna różdżka', 'item.trophy': 'Puchar',
+    'item.bubbles': 'Bańki', 'item.notes': 'Muzyka', 'item.lovehearts': 'Latające serduszka', 'item.snow': 'Płatki śniegu', 'item.sparkles': 'Iskierki', 'item.rainbow': 'Tęcza',
+    'item.forest': 'Zielony las', 'item.winter': 'Zimowa kraina',
+    'shop.color': '🎨 Kolor', 'shop.pattern': '🐾 Wzór', 'shop.eyes': '👀 Buzia', 'shop.back': '🎒 Plecy', 'shop.hand': '🎈 W łapce', 'shop.fx': '✨ Magia',
+    'studio.none': 'Nic', 'studio.trying': 'Przymierzasz: {item}', 'studio.buy': 'Kup za 🪙 {p}', 'studio.needLvl': '🔒 Odblokuje się, gdy {pet} osiągnie poziom {n}', 'studio.poor': 'Brakuje ci: 🪙 {n}',
+    'studio.surprise': '🎲 Niespodzianka!', 'studio.undo': '↶ Cofnij', 'studio.photo': '📸 Zdjęcie', 'studio.photoSaved': 'Zdjęcie zapisane! 📸',
+    'studio.patternColor': 'Kolor wzoru', 'studio.eyes': 'Oczy', 'studio.eyeColor': 'Kolor oczu', 'studio.cheeks': 'Policzki', 'studio.colorLocked': '🔒 Ten kolor odblokuje się na poziomie pupila {n}', 'studio.free': 'Za darmo!', 'studio.owned': 'Twoje',
+    'color.pink': 'Różowy', 'color.blue': 'Niebieski', 'color.green': 'Zielony', 'color.purple': 'Fioletowy', 'color.orange': 'Pomarańczowy', 'color.yellow': 'Żółty', 'color.teal': 'Morski', 'color.red': 'Czerwony',
+    'color.peach': 'Brzoskwiniowy', 'color.lime': 'Limonkowy', 'color.mint': 'Miętowy', 'color.lilac': 'Liliowy', 'color.cocoa': 'Czekoladowy', 'color.snow': 'Śnieżnobiały', 'color.midnight': 'Granatowy', 'color.gold': 'Złoty', 'color.rainbow': 'Tęczowy', 'color.galaxy': 'Galaktyczny',
+    'pattern.none': 'Gładki', 'pattern.spots': 'Kropki', 'pattern.stripes': 'Paski', 'pattern.patches': 'Łaty', 'pattern.hearts': 'Serduszka', 'pattern.stars': 'Gwiazdki',
+    'pcolor.auto': 'Pasujący', 'pcolor.white': 'Biały', 'pcolor.pink': 'Różowy', 'pcolor.gold': 'Złoty', 'pcolor.brown': 'Brązowy', 'pcolor.purple': 'Fioletowy',
+    'eyes.round': 'Błyszczące', 'eyes.sparkle': 'Iskrzące', 'eyes.lashes': 'Z rzęsami', 'eyes.button': 'Guziczki', 'eyes.cat': 'Kocie',
+    'ecolor.brown': 'Brązowe', 'ecolor.blue': 'Niebieskie', 'ecolor.green': 'Zielone', 'ecolor.purple': 'Fioletowe', 'ecolor.pink': 'Różowe', 'ecolor.gold': 'Złote',
+    'cheeks.blush': 'Rumieńce', 'cheeks.hearts': 'Serduszka', 'cheeks.freckles': 'Piegi', 'cheeks.none': 'Bez',
+    'pet.looksNew': ['Ojej, uwielbiam to! 💖', 'Popatrz na mnie!', 'Ale stylowo! ✨', 'Fajnie wyglądam?'],
     'food.apple': 'Jabłko', 'food.carrot': 'Marchewka', 'food.sandwich': 'Kanapka', 'food.pizza': 'Pizza', 'food.cookie': 'Ciastko', 'food.icecream': 'Lody',
 
     'badges.title': '🏅 Moje odznaki', 'badge.new': 'Nowa odznaka!', 'stat.badges': 'Odznaki', 'stat.lessons': 'Lekcje', 'stat.right': 'Dobre odpowiedzi', 'stat.run': 'Najlepsza passa', 'stat.dayStreak': 'Najwięcej dni z rzędu', 'stat.stars': 'Gwiazdki', 'stat.lightning': 'Rekord Błyskawicy',
@@ -287,7 +325,7 @@
     'b.legend': ['Legenda', 'Pupil staje się Legendarny'], 'b.level5': ['Poziom 5', 'Osiągnij poziom 5 w dowolnej grze'], 'b.level10': ['Najwyższy poziom', 'Osiągnij poziom 10 w dowolnej grze'],
     'b.rich': ['Skrzynia skarbów', 'Zbierz naraz 200 monet'], 'b.artist': ['Mała galeria', 'Zapisz rysunek w Pracowni'], 'b.memory': ['Pamięć słonia', 'Wygraj Memory na 3 gwiazdki'],
     'b.daily': ['Wyzwanie przyjęte', 'Ukończ wyzwanie dnia'], 'b.answers100': ['100 dobrych odpowiedzi', 'Odpowiedz dobrze 100 razy'], 'b.answers500': ['500 dobrych odpowiedzi', 'Odpowiedz dobrze 500 razy'],
-    'b.curious': ['Ciekawość świata', 'Zadaj pupilowi 10 pytań'], 'b.quests': ['Mistrz zadań', 'Wykonaj wszystkie zadania dnia'], 'b.speedster': ['Szybki jak błysk', 'Zdobądź 15 punktów w Błyskawicy'], 'b.bilingual': ['Dwa języki', 'Ukończ lekcje po polsku i po angielsku'],
+    'b.curious': ['Ciekawość świata', 'Zadaj pupilowi 10 pytań'], 'b.makeover': ['Metamorfoza', 'Zmień wygląd pupila'], 'b.collector': ['Wielka kolekcja', 'Zbierz 15 rzeczy dla pupila'], 'b.quests': ['Mistrz zadań', 'Wykonaj wszystkie zadania dnia'], 'b.speedster': ['Szybki jak błysk', 'Zdobądź 15 punktów w Błyskawicy'], 'b.bilingual': ['Dwa języki', 'Ukończ lekcje po polsku i po angielsku'],
 
     'gate.title': 'Tylko dla dorosłych', 'gate.ask': 'Aby {reason}, odpowiedz:', 'gate.wrong': 'To nie jest dobra odpowiedź. Spróbuj ponownie.', 'gate.help': 'Poproś dorosłego o pomoc!',
 

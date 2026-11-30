@@ -168,15 +168,18 @@ const OUT = process.argv[3] || null;
   check(Object.values(prof.stats).filter((s) => s.rounds > 0).length === 8, 'all 8 quiz activities recorded');
 
   // number keypad at a high math level
-  await page.evaluate(() => { const p = LK.Store.active(); p.levels.math = 10; LK.games.startQuiz('math'); });
+  // each question at level 10 has a 40% chance of the keypad, so play up to three lessons until one shows up
   let sawPad = false;
-  for (let i = 0; i < 10; i++) {
-    await page.waitForSelector('.q-card');
-    if (await page.$('.keypad')) { if (!sawPad) await shot(page, 'keypad'); sawPad = true; }
-    const idx = await page.evaluate(() => LK.games.current.i);
-    await answer(page, true);
-    await page.waitForFunction((n) => !LK.games.current || LK.games.current.i > n, idx, { timeout: 8000 });
-    if (!(await page.evaluate(() => LK.games.current))) break;
+  for (let lesson = 0; lesson < 3 && !sawPad; lesson++) {
+    await page.evaluate(() => { const p = LK.Store.active(); p.levels.math = 10; LK.games.startQuiz('math'); });
+    for (let i = 0; i < 10; i++) {
+      await page.waitForSelector('.q-card');
+      if (await page.$('.keypad')) { if (!sawPad) await shot(page, 'keypad'); sawPad = true; }
+      const idx = await page.evaluate(() => LK.games.current.i);
+      await answer(page, true);
+      await page.waitForFunction((n) => !LK.games.current || LK.games.current.i > n, idx, { timeout: 8000 });
+      if (!(await page.evaluate(() => LK.games.current))) break;
+    }
   }
   check(sawPad, 'number keypad appears at high levels');
 
@@ -244,20 +247,59 @@ const OUT = process.argv[3] || null;
   await shot(page, 'nap');
   await page.click('.overlay.nap .btn');
 
-  // shop: buy & wear
-  await page.evaluate(() => LK.UI.go('shop'));
-  await page.click('.shop-item:has-text("Party Hat") .btn-buy');
-  await page.waitForSelector('.modal');
-  await shot(page, 'shop-confirm');
-  await page.click('.modal .btn-primary');
-  await page.waitForTimeout(300);
-  prof = await page.evaluate(() => LK.Store.active());
-  check(prof.owned.includes('party') && prof.pet.wear.hat === 'party', 'bought and wearing party hat');
-  await page.click('.tab:has-text("Rooms")');
-  await shot(page, 'shop-rooms');
+  // Style Studio: try on, buy, restyle, surprise + undo, photo
   await page.evaluate(() => LK.UI.go('pet'));
   await page.click('.act-btn.wear');
-  await shot(page, 'pet-wardrobe');
+  await page.waitForSelector('.studio-stage');
+  check(await page.$eval('.studio-tabs .tab.on', (e) => e.dataset.tab) === 'hat', 'Dress up opens the Style Studio on hats');
+  const coinsStudio = await page.evaluate(() => LK.Store.active().coins);
+  await page.click('.opt[data-item="party"]');
+  check(/Party Hat/.test(await page.textContent('.studio-try')) && (await page.evaluate(() => LK.Store.active().coins)) === coinsStudio
+    && !(await page.evaluate(() => LK.Store.active().owned.includes('party'))) && (await page.$('.studio-pet svg')) !== null, 'trying a hat on costs nothing');
+  await shot(page, 'studio-try');
+  await page.click('.studio-try .btn-buy');
+  await page.waitForTimeout(300);
+  prof = await page.evaluate(() => LK.Store.active());
+  check(prof.owned.includes('party') && prof.pet.wear.hat === 'party' && prof.coins === coinsStudio - 25, 'bought and wearing party hat');
+  await page.click('.opt[data-item="crown"]');
+  check(/level 8/.test(await page.textContent('.studio-try')) && !(await page.$('.studio-try .btn-buy')), 'a locked item can be tried on but not bought');
+  await page.click('.studio-tabs .tab[data-tab="color"]');
+  await page.click('.opt[data-color="mint"]');
+  await page.click('.opt[data-color="rainbow"]');
+  prof = await page.evaluate(() => LK.Store.active());
+  check(prof.pet.color === 'mint' && /level 10/.test(await page.textContent('.studio-try')), 'colors change for free; rainbow waits for level 10');
+  await page.click('.studio-tabs .tab[data-tab="pattern"]');
+  await page.click('.opt[data-pattern="spots"]');
+  await page.click('.opt[data-pattern-color="white"]');
+  await page.click('.studio-tabs .tab[data-tab="eyes"]');
+  await page.click('.opt[data-eyes="sparkle"]');
+  await page.click('.opt[data-eye-color="blue"]');
+  await page.click('.opt[data-cheeks="hearts"]');
+  prof = await page.evaluate(() => LK.Store.active());
+  check(JSON.stringify(prof.pet.look) === JSON.stringify({ pattern: 'spots', patternColor: 'white', eyes: 'sparkle', eyeColor: 'blue', cheeks: 'hearts' }), 'pattern, eyes and cheeks are saved');
+  check(!!prof.badges.makeover, 'Makeover badge for restyling the buddy');
+  const lookBefore = JSON.stringify(await page.evaluate(() => { const pt = LK.Store.active().pet; return [pt.color, pt.look, pt.wear]; }));
+  let changed = false;
+  for (let i = 0; i < 4 && !changed; i++) {
+    await page.click('.surprise-btn');
+    changed = JSON.stringify(await page.evaluate(() => { const pt = LK.Store.active().pet; return [pt.color, pt.look, pt.wear]; })) !== lookBefore;
+    if (!changed) await page.click('.studio-actions .btn-soft:not(.photo-btn)');
+  }
+  await page.click('.studio-actions .btn-soft:not(.photo-btn)');
+  check(changed && JSON.stringify(await page.evaluate(() => { const pt = LK.Store.active().pet; return [pt.color, pt.look, pt.wear]; })) === lookBefore, 'Surprise me restyles the buddy and Undo puts it back');
+  const [photoDl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }), page.click('.photo-btn')]);
+  check(/\.png$/.test(photoDl.suggestedFilename()), `a photo of the buddy is saved (${photoDl.suggestedFilename()})`);
+  await page.click('.studio-tabs .tab[data-tab="hat"]');
+  await page.click('.opt[data-item="none"]');
+  check(await page.evaluate(() => LK.Store.active().pet.wear.hat) === null, '"None" takes the hat off');
+  await page.click('.opt[data-item="party"]');
+  await page.click('.studio-tabs .tab[data-tab="room"]');
+  await shot(page, 'studio-rooms');
+  await page.reload();
+  await page.waitForFunction(() => window.LK && LK.Store && LK.Store.active());
+  prof = await page.evaluate(() => LK.Store.active());
+  check(prof.pet.color === 'mint' && prof.pet.look.eyes === 'sparkle' && prof.pet.wear.hat === 'party', 'the new look is still there after a reload');
+  await page.evaluate(() => LK.UI.go('home'));
 
   // badges
   await page.evaluate(() => LK.UI.go('badges'));
@@ -405,7 +447,8 @@ const OUT = process.argv[3] || null;
   await ph.click('.act-card[data-act="count"]');
   await ph.click('.btn.huge');
   await ph.waitForSelector('.q-card');
-  await ph.click('.count-item'); await ph.click('.count-item:nth-child(2)');
+  // the youngest level can ask to count a single thing, so tap a second one only if it is there
+  await ph.click('.count-item'); if (await ph.$('.count-item:nth-child(2)')) await ph.click('.count-item:nth-child(2)');
   await shot(ph, 'phone-counting');
   await playQuiz(ph, () => 'right');
   await ph.waitForSelector('.overlay.hatch .btn-primary:not(.hidden)', { timeout: 8000 });

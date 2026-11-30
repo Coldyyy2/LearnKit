@@ -246,7 +246,7 @@
           h('div', { class: 'species-art', html: P.svg(previewPet({ species: id, xp: 0 }), { mood: 'happy' }) }), h('span', null, P.speciesName(id)));
         return b;
       });
-      const cols = Object.entries(P.COLORS).map(([id, hex]) => {
+      const cols = P.BASIC_COLORS.map((id) => [id, P.COLORS[id]]).map(([id, hex]) => {
         const b = h('button', { class: 'color-dot' + (st.color === id ? ' on' : ''), style: { background: hex }, 'aria-label': id, onclick: () => {
           st.color = id; cols.forEach((x) => x.classList.remove('on')); b.classList.add('on'); draw(); LK.Sound.play('tap');
           sp.forEach((x, i) => { x.firstChild.innerHTML = P.svg(previewPet({ species: ids[i], xp: 0 }), { mood: 'happy' }); });
@@ -665,24 +665,6 @@
         return b;
       })));
     };
-    const showWardrobe = () => {
-      tray.textContent = '';
-      const items = S.SHOP.filter((it) => p.owned.includes(it.id)).map((it) => {
-        const on = it.slot === 'room' ? pet.room === it.id : pet.wear[it.slot] === it.id;
-        const b = h('button', { class: 'wear-btn' + (on ? ' on' : '') }, h('span', { class: 'food-ic' }, it.icon), h('small', null, S.itemName(it)));
-        b.addEventListener('click', () => {
-          const got = [];
-          S.equip(p, it.id, got);
-          LK.Sound.play('pop');
-          stage.className = 'pet-stage room-' + pet.room;
-          redraw('ecstatic'); showWardrobe();
-          got.forEach((x) => UI.badgePopup(x));
-          say(it.slot === 'room' ? t('pet.loveRoom') : I.pick('pet.looks'));
-        });
-        return b;
-      });
-      tray.append(h('div', { class: 'tray-title' }, t('pet.wardrobe')), h('div', { class: 'tray-items' }, items, h('button', { class: 'wear-btn shop', onclick: () => UI.go('shop') }, h('span', { class: 'food-ic' }, '🛍️'), h('small', null, t('pet.getMore')))));
-    };
     const doNap = () => {
       if (!pet.hatched) return say(P.say(pet, p.name, 'egg'));
       if (pet.energy >= 95) return say(t('pet.notSleepy'));
@@ -702,7 +684,7 @@
       h('button', { class: 'act-btn feed', onclick: showFood }, h('span', null, '🍎'), t('pet.feed')),
       h('button', { class: 'act-btn play', onclick: doPlay }, h('span', null, '🫧'), t('pet.play')),
       h('button', { class: 'act-btn nap', onclick: doNap }, h('span', null, '😴'), t('pet.nap')),
-      h('button', { class: 'act-btn wear', onclick: showWardrobe }, h('span', null, '👗'), t('pet.dress')),
+      h('button', { class: 'act-btn wear', onclick: () => UI.go('shop', { tab: 'hat' }) }, h('span', null, '👗'), t('pet.dress')),
       p.settings.chat ? h('button', { class: 'act-btn talk', onclick: () => UI.go('chat') }, h('span', null, '💬'), t('pet.talk')) : null);
     function rename() {
       const input = h('input', { class: 'text-input', type: 'text', maxlength: '14', value: pet.name, 'aria-label': t('pet.renameT') });
@@ -766,49 +748,227 @@
     UI.onLeave(() => { clearInterval(spawn); clearInterval(tk); ended = true; });
   }
 
-  // ---------- shop ----------
+  // ---------- Style Studio (shop + wardrobe + makeover) ----------
+  // Backgrounds of the rooms for photos (the same colours as the .room-* CSS backgrounds).
+  const ROOM_PAINT = {
+    meadow: [['#bfe9ff', 0], ['#e3f6ff', 0.55], ['#9fe08f', 0.55], ['#7dd36e', 1]],
+    beach: [['#8fd8ff', 0], ['#c9efff', 0.45], ['#5fc6ff', 0.45], ['#3fb3f0', 0.58], ['#ffe3a3', 0.58], ['#ffd27a', 1]],
+    forest: [['#cdeffd', 0], ['#e8f8ef', 0.52], ['#8fd59a', 0.52], ['#6fbf7d', 1]],
+    candy: [['#ffd1ec', 0], ['#ffe6f4', 0.55], ['#c9b3ff', 0.55], ['#b89cff', 1]],
+    ocean: [['#48c6ef', 0], ['#2a8fd8', 0.7], ['#f6d58e', 0.7], ['#e9c06b', 1]],
+    space: [['#1b1446', 0], ['#3b2a8a', 1]],
+    winter: [['#a9cdfc', 0], ['#dcebff', 0.55], ['#ffffff', 0.55], ['#e6efff', 1]],
+    castle: [['#ffd6a5', 0], ['#fdffb6', 0.5], ['#cdb4db', 0.5], ['#b79ccf', 1]],
+  };
+  const LOOK_KEY = { pattern: 'pattern', patternColor: 'pcolor', eyes: 'eyes', eyeColor: 'ecolor', cheeks: 'cheeks' };
+
   SCREENS.shop = (params) => {
     const p = S.active(); const pet = p.pet;
-    const tabs = ['hat', 'glasses', 'neck', 'room'];
-    let tab = (params && params.tab) || 'hat';
-    const list = h('div', { class: 'shop-grid' });
-    const tabEls = tabs.map((id) => h('button', { class: 'tab' + (id === tab ? ' on' : ''), role: 'tab', 'aria-selected': String(id === tab), dataset: { tab: id }, onclick: () => { tab = id; LK.Sound.play('tap'); draw(); } }, t('shop.' + id)));
-    const petLvl = P.levelFromXp(pet.xp);
-    function draw() {
-      tabEls.forEach((el, i) => { el.classList.toggle('on', tabs[i] === tab); el.setAttribute('aria-selected', String(tabs[i] === tab)); });
-      list.textContent = '';
-      S.SHOP.filter((it) => it.slot === tab).forEach((it) => {
-        const owned = p.owned.includes(it.id);
-        const lockedLvl = petLvl < it.lvl;
-        const wearing = it.slot === 'room' ? pet.room === it.id : pet.wear[it.slot] === it.id;
-        const preview = Object.assign({}, pet, { wear: Object.assign({}, pet.wear, it.slot === 'room' ? {} : { [it.slot]: it.id }), hatched: true });
-        const art = it.slot === 'room' ? h('div', { class: 'room-swatch room-' + it.id }, h('span', null, it.icon)) : h('div', { class: 'shop-art', html: P.svg(preview, { mood: 'happy' }) });
-        const btn = owned
-          ? h('button', { class: 'btn small ' + (wearing ? 'btn-soft' : 'btn-primary'), onclick: () => { S.equip(p, it.id, []); LK.Sound.play('pop'); draw(); } }, wearing ? t(it.slot === 'room' ? 'shop.using' : 'shop.wearing') : t(it.slot === 'room' ? 'shop.use' : 'shop.wear'))
-          : lockedLvl ? h('button', { class: 'btn small btn-soft', disabled: true }, t('shop.locked', { n: it.lvl }))
-            : h('button', { class: 'btn small btn-buy' + (p.coins < it.price ? ' poor' : ''), onclick: () => confirmBuy(it) }, `🪙 ${it.price}`);
-        list.appendChild(h('div', { class: 'shop-item' + (lockedLvl && !owned ? ' locked' : '') + (wearing ? ' wearing' : ''), dataset: { item: it.id } }, art, h('b', null, S.itemName(it)), btn));
-      });
+    const TABS = ['color', 'pattern', 'eyes', 'hat', 'glasses', 'neck', 'back', 'hand', 'fx', 'room'];
+    let tab = TABS.includes(params && params.tab) ? params.tab : 'color';
+    let trying = null; // { slot, id }: something not owned (or a locked colour) shown on the buddy
+    let undo = null; // the look before "Surprise me"
+    const lvl = P.levelFromXp(pet.xp);
+    const allColors = Object.keys(P.COLORS).concat(Object.keys(P.SPECIAL));
+
+    const stage = h('div', { class: 'studio-stage' });
+    const bubble = h('div', { class: 'bubble studio-bubble' }, pet.hatched ? I.pick('pet.looksNew') : t('shop.tipEgg'));
+    const art = h('div', { class: 'studio-pet' });
+    stage.append(bubble, art);
+    const tryBar = h('div', { class: 'studio-try', 'aria-live': 'polite' });
+    const undoBtn = h('button', { class: 'btn btn-soft small', onclick: doUndo }, t('studio.undo'));
+    const actions = h('div', { class: 'studio-actions' },
+      h('button', { class: 'btn btn-primary small surprise-btn', onclick: surprise }, t('studio.surprise')), undoBtn,
+      h('button', { class: 'btn btn-soft small photo-btn', onclick: photo }, t('studio.photo')));
+    const body = h('div', { class: 'studio-body' });
+    const tabEls = TABS.map((id) => h('button', { class: 'tab', role: 'tab', dataset: { tab: id }, onclick: () => { tab = id; trying = null; LK.Sound.play('tap'); draw(); } }, t('shop.' + id)));
+
+    const previewPet = () => {
+      const wear = Object.assign({}, pet.wear);
+      if (trying && S.SLOTS.includes(trying.slot)) wear[trying.slot] = trying.id;
+      return Object.assign({}, pet, { hatched: true, wear, color: trying && trying.slot === 'color' ? trying.id : pet.color });
+    };
+    const say = (x) => { bubble.textContent = x; bubble.classList.remove('pop-in'); void bubble.offsetWidth; bubble.classList.add('pop-in'); };
+    const cheer = () => { if (pet.hatched) say(I.pick('pet.looksNew')); };
+    const done = (r) => { (r && r.badges || []).forEach((b) => UI.badgePopup(b)); };
+
+    function drawPreview() {
+      const room = trying && trying.slot === 'room' ? trying.id : pet.room;
+      stage.className = 'studio-stage room-' + room;
+      art.innerHTML = P.svg(previewPet(), { mood: 'happy', cls: 'bob' });
+      undoBtn.disabled = !undo;
+      tryBar.textContent = '';
+      if (!trying) { tryBar.append(h('b', null, pet.name), h('span', null, `${P.speciesName(pet.species)}${pet.hatched ? t('pet.level', { n: lvl }) : ''}`)); return; }
+      if (trying.slot === 'color') {
+        tryBar.append(h('b', null, t('studio.trying', { item: t('color.' + trying.id) })), h('span', { class: 'lock-note' }, t('studio.colorLocked', { n: P.COLOR_LOCK[trying.id] })));
+        return;
+      }
+      const it = S.SHOP.find((x) => x.id === trying.id);
+      tryBar.append(h('b', null, t('studio.trying', { item: S.itemName(it) })));
+      if (lvl < it.lvl) tryBar.append(h('span', { class: 'lock-note' }, t('studio.needLvl', { pet: pet.name, n: it.lvl })));
+      else {
+        const poor = p.coins < it.price;
+        tryBar.append(h('button', { class: 'btn btn-buy' + (poor ? ' poor' : ''), onclick: () => buy(it) }, t('studio.buy', { p: it.price })));
+        if (poor) tryBar.append(h('span', { class: 'lock-note' }, t('studio.poor', { n: it.price - p.coins })));
+      }
     }
-    function confirmBuy(it) {
+
+    function buy(it) {
       if (p.coins < it.price) {
         LK.Sound.play('wrong');
         return UI.modal({ icon: '🪙', title: t('shop.poorT'), body: t('shop.poorB', { n: it.price - p.coins }), buttons: [{ label: t('ob.learn'), cls: 'btn-primary', onClick: () => UI.go('home') }, { label: t('ok') }] });
       }
-      const preview = Object.assign({}, pet, { hatched: true, wear: Object.assign({}, pet.wear, it.slot === 'room' ? {} : { [it.slot]: it.id }) });
-      const body = h('div', { class: 'buy-preview' + (it.slot === 'room' ? ' room-' + it.id : ''), html: P.svg(preview, { mood: 'ecstatic' }) });
-      UI.modal({
-        title: t('shop.buyT', { item: S.itemName(it) }), body: h('div', null, body, h('p', null, t('shop.buyB', { p: it.price, c: p.coins }))),
-        buttons: [{ label: t('shop.buyBtn', { p: it.price }), cls: 'btn-primary', onClick: () => {
-          const r = S.buy(p, it.id);
-          if (r.ok) { LK.Sound.play('coin'); UI.confetti(40); UI.toast(t('shop.got', { pet: pet.name, item: S.itemName(it) })); UI.refreshCoins(); r.badges.forEach((b) => UI.badgePopup(b)); draw(); }
-        } }, { label: t('shop.notNow') }],
-      });
+      const r = S.buy(p, it.id);
+      if (!r.ok) return;
+      trying = null;
+      LK.Sound.play('coin'); UI.confetti(40); UI.refreshCoins();
+      UI.toast(t('shop.got', { pet: pet.name, item: S.itemName(it) }));
+      done(r); cheer(); draw();
     }
+
+    // one choice tile: a picture, a name and a little note (price, lock, tick)
+    function tile(opts) {
+      const b = h('button', { class: 'opt' + (opts.on ? ' on' : '') + (opts.locked ? ' locked' : '') + (opts.cls ? ' ' + opts.cls : ''), 'aria-pressed': String(!!opts.on), dataset: opts.data || {}, onclick: opts.onClick },
+        opts.pic, h('span', { class: 'opt-name' }, opts.name), opts.note ? h('span', { class: 'opt-note' }, opts.note) : null);
+      return b;
+    }
+    const swatch = (bg, extra) => h('span', { class: 'swatch-dot', style: { background: bg } }, extra || '');
+    const thumb = (petObj, view) => h('span', { class: 'opt-pic', html: P.svg(petObj, { mood: 'happy', view }) });
+    const section = (title, nodes, cls) => h('div', { class: 'studio-section' }, title ? h('h3', null, title) : null, h('div', { class: 'studio-grid' + (cls ? ' ' + cls : '') }, nodes));
+
+    function setLook(key, value) {
+      const r = S.setLook(p, key, value);
+      if (!r.ok) return;
+      trying = null; LK.Sound.play('pop'); done(r); cheer(); draw();
+    }
+
+    function drawColor() {
+      return section(null, allColors.map((id) => {
+        const need = P.COLOR_LOCK[id] || 1;
+        const locked = lvl < need;
+        return tile({
+          pic: swatch(P.colorSwatch(id), locked ? '🔒' : ''), name: t('color.' + id), on: pet.color === id && !(trying && trying.slot === 'color'), locked, cls: 'color-opt',
+          note: locked ? t('shop.locked', { n: need }) : null, data: { color: id },
+          onClick: () => { if (locked) { trying = { slot: 'color', id }; LK.Sound.play('tap'); draw(); } else setLook('color', id); },
+        });
+      }), 'swatches');
+    }
+    function lookTiles(key, view) {
+      return P.LOOKS[key].map((v) => tile({
+        pic: thumb(Object.assign({}, pet, { hatched: true, look: Object.assign({}, P.lookOf(pet), { [key]: v }) }), view),
+        name: t(LOOK_KEY[key] + '.' + v), on: P.lookOf(pet)[key] === v, data: { [key]: v }, onClick: () => setLook(key, v),
+      }));
+    }
+    function colorTiles(key, colors) {
+      return P.LOOKS[key].map((v) => tile({
+        pic: swatch(colors[v] || 'conic-gradient(#ff9ccf, #ffd95e, #7ee29a, #7cc2ff, #b99bff, #ff9ccf)'), name: t(LOOK_KEY[key] + '.' + v),
+        on: P.lookOf(pet)[key] === v, cls: 'color-opt', data: { [key]: v }, onClick: () => setLook(key, v),
+      }));
+    }
+    function drawItems(slot) {
+      const worn = pet.wear[slot];
+      const view = slot === 'hat' ? 'head' : slot === 'glasses' ? 'face' : 'full';
+      const none = tile({
+        pic: thumb(Object.assign({}, pet, { hatched: true, wear: Object.assign({}, pet.wear, { [slot]: null }) }), view), name: t('studio.none'), on: !worn && !trying, data: { item: 'none' },
+        onClick: () => { trying = null; S.unequip(p, slot); LK.Sound.play('pop'); draw(); },
+      });
+      return section(null, [none].concat(S.SHOP.filter((it) => it.slot === slot).map((it) => {
+        const owned = p.owned.includes(it.id);
+        const locked = !owned && lvl < it.lvl;
+        return tile({
+          pic: thumb(Object.assign({}, pet, { hatched: true, wear: Object.assign({}, pet.wear, { [slot]: it.id }) }), view),
+          name: S.itemName(it), on: worn === it.id || (trying && trying.id === it.id), locked,
+          note: owned ? (worn === it.id ? t('shop.wearing') : t('studio.owned')) : locked ? t('shop.locked', { n: it.lvl }) : `🪙 ${it.price}`, data: { item: it.id },
+          onClick: () => pickItem(it),
+        });
+      })));
+    }
+    function drawRooms() {
+      return section(null, S.SHOP.filter((it) => it.slot === 'room').map((it) => {
+        const owned = p.owned.includes(it.id);
+        const locked = !owned && lvl < it.lvl;
+        return tile({
+          pic: h('span', { class: 'opt-pic room-swatch room-' + it.id }, h('span', null, it.icon)), name: S.itemName(it),
+          on: pet.room === it.id || (trying && trying.id === it.id), locked,
+          note: owned ? (pet.room === it.id ? t('shop.using') : t('studio.owned')) : locked ? t('shop.locked', { n: it.lvl }) : it.price ? `🪙 ${it.price}` : t('studio.free'), data: { item: it.id },
+          onClick: () => pickItem(it),
+        });
+      }));
+    }
+    function pickItem(it) {
+      LK.Sound.play('pop');
+      if (p.owned.includes(it.id)) {
+        trying = null;
+        const got = [];
+        S.equip(p, it.id, got);
+        done({ badges: got }); cheer();
+      } else trying = { slot: it.slot, id: it.id };
+      draw();
+    }
+
+    function draw() {
+      tabEls.forEach((el, i) => { el.classList.toggle('on', TABS[i] === tab); el.setAttribute('aria-selected', String(TABS[i] === tab)); });
+      body.textContent = '';
+      if (tab === 'color') body.append(drawColor());
+      else if (tab === 'pattern') body.append(section(null, lookTiles('pattern', 'full')), section(t('studio.patternColor'), colorTiles('patternColor', P.PATTERN_COLORS), 'swatches'));
+      else if (tab === 'eyes') body.append(section(t('studio.eyes'), lookTiles('eyes', 'face')), section(t('studio.eyeColor'), colorTiles('eyeColor', P.EYE_COLORS), 'swatches'), section(t('studio.cheeks'), lookTiles('cheeks', 'face')));
+      else if (tab === 'room') body.append(drawRooms());
+      else body.append(drawItems(tab));
+      drawPreview();
+    }
+
+    function surprise() {
+      undo = { color: pet.color, look: Object.assign({}, P.lookOf(pet)), wear: Object.assign({}, pet.wear) };
+      const rnd = (a) => a[Math.floor(Math.random() * a.length)];
+      const got = [];
+      pet.color = rnd(allColors.filter((id) => lvl >= (P.COLOR_LOCK[id] || 1)));
+      pet.look = {};
+      Object.keys(P.LOOKS).forEach((k) => { pet.look[k] = rnd(P.LOOKS[k]); });
+      S.SLOTS.forEach((slot) => {
+        const mine = S.SHOP.filter((x) => x.slot === slot && p.owned.includes(x.id));
+        pet.wear[slot] = mine.length && Math.random() < 0.65 ? rnd(mine).id : null;
+      });
+      S.award(p, 'makeover', got);
+      S.save();
+      trying = null;
+      LK.Sound.play('levelup'); done({ badges: got }); cheer(); draw();
+    }
+    function doUndo() {
+      if (!undo) return;
+      Object.assign(pet, { color: undo.color, look: undo.look, wear: undo.wear });
+      undo = null; S.save(); LK.Sound.play('whoosh'); draw();
+    }
+
+    // a picture of the buddy in its room, saved like a drawing (Android: Pictures/LearnKit)
+    async function photo() {
+      const W = 800;
+      const c = document.createElement('canvas'); c.width = W; c.height = W;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 0, W);
+      (ROOM_PAINT[pet.room] || ROOM_PAINT.meadow).forEach(([col, at]) => grad.addColorStop(at, col));
+      g.fillStyle = grad; g.fillRect(0, 0, W, W);
+      if (pet.room === 'space') { g.fillStyle = '#fff'; for (let i = 0; i < 40; i++) { g.beginPath(); g.arc((i * 197) % W, (i * 89) % (W * 0.6), 1.5 + (i % 3), 0, 7); g.fill(); } }
+      const svgText = P.svg(Object.assign({}, pet, { hatched: true }), { mood: 'happy' }).replace('<svg ', '<svg width="640" height="640" ');
+      const img = new Image();
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgText);
+      try { await img.decode(); } catch (e) { return; }
+      g.drawImage(img, 80, 40, 640, 640);
+      g.font = '700 46px Fredoka, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const label = pet.name;
+      const w = Math.min(W - 80, g.measureText(label).width + 80);
+      g.fillStyle = 'rgba(255,255,255,.92)';
+      g.beginPath(); if (g.roundRect) g.roundRect((W - w) / 2, W - 112, w, 76, 38); else g.rect((W - w) / 2, W - 112, w, 76); g.fill();
+      g.fillStyle = '#5a3bc0'; g.fillText(label, W / 2, W - 72);
+      LK.util.saveFile(`${pet.name.replace(/[^\p{L}\d-]+/gu, '') || 'buddy'}-${t('studio.photo').replace(/[^\p{L}]+/gu, '').toLowerCase() || 'photo'}.png`, 'image/png', c.toDataURL('image/png'));
+      LK.Sound.play('coin');
+      UI.toast(t('studio.photoSaved'));
+    }
+
     draw();
-    UI.show(h('div', { class: 'screen shop-screen' }, topBar(p), h('main', { class: 'content' },
-      h('h1', null, t('shop.title')), h('p', { class: 'hint-text' }, pet.hatched ? t('shop.tip') : t('shop.tipEgg')),
-      h('div', { class: 'tabs', role: 'tablist' }, tabEls), list), bottomNav('shop')), 'shop');
+    UI.show(h('div', { class: 'screen shop-screen studio' }, topBar(p), h('main', { class: 'content studio-main' },
+      h('section', { class: 'studio-preview' }, stage, tryBar, actions),
+      h('section', { class: 'studio-panel' }, h('h1', null, t('shop.title')), h('p', { class: 'hint-text' }, pet.hatched ? t('shop.tip') : t('shop.tipEgg')),
+        h('div', { class: 'tabs studio-tabs', role: 'tablist' }, tabEls), body)), bottomNav('shop')), 'shop');
   };
 
   // ---------- badges ----------

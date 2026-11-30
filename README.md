@@ -120,22 +120,38 @@ The first time a child opens the app, they type their name, pick their age, and 
 
 ## 🐣 The learning buddy
 
-The buddies are drawn as **glossy 3D cartoon toys**. They have gradient shading, outlines, highlights and soft shadows, and they blink, breathe and wag their tails. The rest of the app uses the same chunky 3D style: raised plastic buttons, extruded shapes, a glossy clock and icon "bubbles".
+<p align="center"><img src="docs/screenshots/buddy-gallery.png" alt="Six buddies with different colours, patterns, eyes and outfits: a striped cat wizard, a patched puppy with a balloon, a rainbow fairy bunny, a chef bear, a galaxy dragon astronaut and a mint unicorn with a flower garland" width="860"></p>
 
+The buddies are drawn as **chubby 3D cartoon toys**: a big round head on a small body, little arms and feet, glossy shading and soft outlines. They blink, breathe, tilt their heads and wag their tails, and their faces change with their mood (happy, overjoyed, sleepy, sad). The rest of the app uses the same chunky 3D style: raised plastic buttons, extruded shapes, a glossy clock and icon "bubbles".
+
+- **Six kinds:** kitty, puppy, bunny, bear, dragon and unicorn, each with its own ears, tail, muzzle, wings, horns or mane.
 - **Hatching:** the buddy starts as an **egg that hatches after the first lesson**.
 - **Growing up:** it then grows: **Baby → Kid** (Lv 5) **→ Grown-up** (Lv 10) **→ Legendary** (Lv 15, with a glowing aura and sparkles).
-- **Hand-drawn:** each buddy is drawn in SVG. It blinks, breathes and wags its tail, and its face changes with its mood (happy, overjoyed, sleepy, sad).
 - **Needs:** 🍎 food, 😊 fun and ⚡ energy drop slowly over real time. The buddy never "dies"; it just gets hungry or sleepy.
 - **Activities:** **Feed** it with earned coins, **play** a bubble-popping mini game, put it down for a **nap**, or **tap to pet** it.
-- **Dress-up shop:** 17 accessories (hats, glasses, scarves, capes…) and 6 rooms. Fancier items unlock at higher buddy levels, and kids see a preview before buying.
+
+### ✨ Style Studio
+
+Kids can restyle their buddy as often as they like, and dress it up with things they buy with the coins they earn by learning.
+
+- **Free looks:** 18 body colours, 6 patterns (spots, stripes, patches, hearts, stars) in 6 pattern colours, 5 eye styles in 6 eye colours, and 4 kinds of cheeks. *Gold*, *Rainbow* and *Galaxy* colours unlock at buddy levels 6, 10 and 15.
+- **48 things to wear and hold:** 12 hats, 8 glasses, 8 things for the neck, 6 for the back (wings, cape, backpack, jetpack), 8 to hold in a paw (balloon, magic wand, ice cream…), and 6 kinds of animated magic (sparkles, floating hearts, music, bubbles, snow, a rainbow). There are also 8 rooms.
+- **Try before you buy:** tapping anything shows it on the buddy straight away. A *Buy* button appears only for things the child can get now; locked things say which buddy level unlocks them.
+- **🎲 Surprise me!** gives a random new look from everything the child owns, and *Undo* brings the old look back.
+- **📸 Photo** saves a picture of the buddy in its room (in the Android app it goes to *Pictures/LearnKit*).
+- **On phones:** the buddy stays pinned at the top while the choices scroll underneath.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/buddy-room.png" alt="Buddy room with needs and food"><br><sub>The buddy's room: needs, XP, feeding</sub></td>
-    <td width="50%"><img src="docs/screenshots/buddy-space.png" alt="Buddy wearing a party hat and scarf in space"><br><sub>Dress-up and room themes</sub></td>
+    <td width="50%"><img src="docs/screenshots/studio-try.png" alt="Style Studio: trying on a wizard hat before buying it"><br><sub>Trying on a wizard hat: <i>Buy</i> only when the child decides</sub></td>
+    <td width="50%"><img src="docs/screenshots/studio-eyes.png" alt="Style Studio: eye styles, eye colours and cheeks"><br><sub>Eye styles, eye colours and cheeks are free to change</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/shop.png" alt="Buddy shop"><br><sub>The shop shows how each item looks on <i>your</i> buddy</sub></td>
+    <td><img src="docs/screenshots/buddy-room.png" alt="Buddy room with needs and food"><br><sub>The buddy's room: needs, XP, feeding</sub></td>
+    <td><img src="docs/screenshots/buddy-space.png" alt="Buddy with fairy wings, a magic wand and sparkles in space"><br><sub>Fairy wings, a magic wand and sparkles in the space room</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/studio-colors.png" alt="Style Studio: 18 body colours"><br><sub>18 colours, including Rainbow and Galaxy to unlock</sub></td>
     <td><img src="docs/screenshots/evolution.png" alt="Buddy evolving to Legendary"><br><sub>Growing up moments, all the way to Legendary 👑</sub></td>
   </tr>
 </table>
@@ -238,7 +254,7 @@ npm run train      # takes under a minute on an ordinary computer; no GPU needed
 
 - **Earning:** 🪙 coins, ⭐ stars and 🔥 answer streaks.
 - **Daily:** a 🎁 daily treasure chest and a 🎯 **daily challenge** worth double coins.
-- **Badges:** 28 collectable badges, including *Bilingual* for finishing lessons in both languages and *Curious Mind* for asking the buddy questions.
+- **Badges:** 30 collectable badges, including *Bilingual* for finishing lessons in both languages, *Curious Mind* for asking the buddy questions, and *Makeover* and *Collector* for the Style Studio.
 - **Celebrations:** confetti and cheerful sound effects (made in the browser, so there are no audio files).
 
 <table>
@@ -277,6 +293,7 @@ The layout adapts to any screen size and has big touch targets. It can also be u
     <td align="center"><img src="docs/screenshots/phone-counting.png" width="200" alt="Phone counting"><br><sub>Tap to count</sub></td>
     <td align="center"><img src="docs/screenshots/phone-words.png" width="200" alt="Phone word wizard"><br><sub>Rhymes</sub></td>
     <td align="center"><img src="docs/screenshots/phone-buddy.png" width="200" alt="Phone buddy"><br><sub>Buddy</sub></td>
+    <td align="center"><img src="docs/screenshots/phone-studio.png" width="200" alt="Style Studio on a phone"><br><sub>Style Studio</sub></td>
   </tr>
 </table>
 
@@ -286,7 +303,7 @@ The layout adapts to any screen size and has big touch targets. It can also be u
 
 LearnKit also comes as an Android app for phones and tablets with **Android 7.0 or newer**.
 
-**Installing:** copy `LearnKit-1.0.0.apk` to the device and open it. Android asks you to allow installing apps from that source (your browser or Files app). Because the app doesn't come from the Play Store, Play Protect may show a warning first.
+**Installing:** copy `LearnKit-1.1.0.apk` to the device and open it. Android asks you to allow installing apps from that source (your browser or Files app). Because the app doesn't come from the Play Store, Play Protect may show a warning first.
 
 The app is a small native shell (one Java file) around the same web app, so everything above works the same:
 
@@ -329,7 +346,7 @@ The `LEARNKIT_KEYSTORE`, `LEARNKIT_KEYSTORE_PASSWORD`, `LEARNKIT_KEY_ALIAS` and 
 ## 🧪 Tests
 
 ```bash
-npm test               # unit tests: question generators (EN + PL), translations and Buddy Brain
+npm test               # unit tests: question generators (EN + PL), translations, Buddy Brain and the buddy's pictures
 npm start              # (in another terminal) static server on :8765
 npm run e2e            # plays through the whole app in Chromium (Playwright)
 npm run screenshots    # regenerates the images in docs/screenshots/
@@ -339,8 +356,9 @@ npm run android        # builds the Android app (see above)
 
 - **Unit tests:** generate over **40,000 questions** across every activity, level and language. They also check that the Polish translation covers every English key. They check that each question has exactly one correct answer among unique choices, that sums are right, that counts match the pictures, that clock times are valid, that spelling tiles contain every needed letter, and that memory decks pair up without ambiguity.
 - **Buddy Brain tests:** check the model's size and its accuracy on hand-written messages in each language. They also check 400 random sums against the real answers, column steps, word problems, spelling with Polish letters, rhymes, facts that must and must not be given, the time, safety replies (without false alarms such as *"my dad beat me at chess"*), privacy reminders, quiz scoring, and that every suggestion button leads to the right skill. A scan of the code makes sure nothing can reach the network.
+- **Buddy tests:** draw every kind of buddy at every age, in every mood and colour (over 2,000 pictures), every look option, 300 random outfits, and every item on every kind of buddy. Each picture must be well-formed SVG whose gradients all exist, with no missing values. They also check that old saves are updated and that the Style Studio's rules hold: free looks, colour locks, levels and coins.
 - **Android:** the end-to-end test also runs the web app with a stand-in for the Android side and checks every call between them (read-aloud, saving drawings and backups, the back button, no offline cache, nothing loaded from other servers). The Java side is checked with Android lint (`cd android && ./gradlew lintRelease`), which reports no issues.
-- **End-to-end test:** covers onboarding, every activity, the Lightning Round, Daily Quests, switching language, a full Polish playthrough, hatching, levelling up and down, hints, the number keypad, memory, feeding, the bubble game, naps, the shop, evolution, the parent gate, the time limit, persistence after reload, Art Studio, chatting with the buddy in both languages (with zero network requests) and phone layouts.
+- **End-to-end test:** covers onboarding, every activity, the Lightning Round, Daily Quests, switching language, a full Polish playthrough, hatching, levelling up and down, hints, the number keypad, memory, feeding, the bubble game, naps, the shop, evolution, the parent gate, the time limit, persistence after reload, the Style Studio (trying on, buying, restyling, *Surprise me* and *Undo*, photos), Art Studio, chatting with the buddy in both languages (with zero network requests) and phone layouts.
 
 ---
 
@@ -356,7 +374,8 @@ js/brain-core.js        Buddy Brain: text tools, math parser, neural-network run
 js/brain-kb.js          Buddy Brain: kid-friendly fact book, jokes, rhymes, dictionary
 js/brain-model.js       Buddy Brain: the trained network (8-bit weights, generated)
 js/brain.js             Buddy Brain: understanding a message and choosing the skill that answers
-js/pet.js               buddy drawing (SVG), moods, needs, levels
+js/pet.js               buddy drawing (SVG), looks, moods, needs, levels
+js/pet-items.js         everything the buddy can wear, hold and show off (SVG)
 js/store.js             profiles, saving, rewards, badges, shop, adaptive difficulty
 js/sound.js             synthesized sound effects + text-to-speech
 js/games.js             quiz engine, lightning round, memory match, art studio
