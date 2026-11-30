@@ -336,18 +336,24 @@ const OUT = process.argv[3] || null;
   check(/legs|8/.test(await say(page, 'how many legs does a spider have')), 'buddy answers from its fact book');
   check(/kind words/.test(await say(page, 'you are stupid')), 'buddy asks for kind words');
   await page.evaluate(() => { LK.Store.active().levels.math = 3; });
-  await say(page, 'quiz me on math');
+  // the right answer is worked out by a fresh offline brain from the question text ("6 + 2 = ?")
+  const solve = (txt) => page.evaluate((t) => {
+    const r = LK.Brain.createBrain().reply(t, { lang: 'en', kidName: 'A', tier: 2, levels: {}, pet: { name: 'B' } });
+    return r.big ? r.big.split('= ').pop() : null;
+  }, txt);
+  const answerChips = () => page.$$eval('.chip-btn.answer', (els) => els.map((e) => e.textContent));
+  // a wrong answer is not accepted and pays nothing
+  const right1 = await solve(await say(page, 'quiz me on math'));
+  const coinsQuiz0 = await page.evaluate(() => LK.Store.active().coins);
+  const wrong = (await answerChips()).find((x) => x !== right1);
+  const wrongTxt = wrong ? await say(page, null, `.chip-btn.answer:text-is("${wrong}")`) : '';
+  check(!!right1 && /again/i.test(wrongTxt) && (await page.evaluate(() => LK.Store.active().coins)) === coinsQuiz0, 'chat quiz rejects a wrong answer');
+  // a right answer on the first try pays coins
+  const right2 = await solve(await say(page, 'quiz me on math'));
   const coinsChat = await page.evaluate(() => LK.Store.active().coins);
-  const labels = await page.$$eval('.chip-btn.answer', (els) => els.map((e) => e.textContent));
-  let quizDone = false;
-  for (const lb of labels) {
-    const btn = await page.$(`.chip-btn.answer:text-is("${lb}")`);
-    if (!btn) continue;
-    const txt = await say(page, null, `.chip-btn.answer:text-is("${lb}")`);
-    if (!/again/i.test(txt)) { quizDone = true; break; }
-  }
+  const rightTxt = right2 && (await answerChips()).includes(right2) ? await say(page, null, `.chip-btn.answer:text-is("${right2}")`) : '';
   const coinsChatAfter = await page.evaluate(() => LK.Store.active().coins);
-  check(quizDone && coinsChatAfter >= coinsChat, `chat quiz checks answers (coins ${coinsChat} → ${coinsChatAfter})`);
+  check(!!rightTxt && !/again/i.test(rightTxt) && coinsChatAfter > coinsChat, `chat quiz pays coins for a right answer (coins ${coinsChat} → ${coinsChatAfter})`);
   await shot(page, 'chat');
   page.off('request', onReq);
   check(chatReqs.length === 0, `the chat made zero network requests (${chatReqs.length})`);
