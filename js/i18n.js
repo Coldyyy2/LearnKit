@@ -48,6 +48,13 @@
     'act.memory': 'Memory Match', 'act.memory.b': 'Flip cards, find pairs',
     'act.art': 'Art Studio', 'act.art.b': 'Draw, paint & stamp',
     'act.lightning': 'Lightning Round', 'act.lightning.b': '60 seconds — how many can you get?',
+    'act.chat': 'Ask {pet}', 'act.chat.b': 'Your buddy answers questions — offline!',
+    'chat.placeholder': 'Ask me something…', 'chat.send': 'Send', 'chat.offline': '🔒 Offline brain · chats are not saved', 'chat.thinking': '{pet} is thinking…',
+    'chat.hear': 'Read aloud', 'chat.infoT': 'How does {pet} think?', 'chat.info': ['A tiny neural network that lives on this device (just {n} numbers!) reads your question and works out what you mean — in English or Polish.',
+      'Then a skill answers: a math solver that shows the steps, spelling, rhymes, a fact book written for kids, quizzes, jokes and more.',
+      'It never makes facts up: if it doesn\'t know, it says so. No internet, no other AI, no accounts — and chats are not saved.'],
+    'chat.you': 'You', 'chat.chip': '🧠 Offline AI', 'home.talk': '💬 Talk', 'pet.talk': 'Talk',
+    's.chat': ['Buddy chat (offline AI)', 'A small brain on this device answers questions. No internet, chats are not saved.'], 'q.chat': 'Ask your buddy 3 questions',
 
     'lvl.math': ['Adding to 5', 'Adding to 10', 'Add & take away to 10', 'Add & take away to 20', 'Up to 50 + comparing', 'Up to 100 + ×2 ×5 ×10', 'Times tables + missing numbers', 'Times & dividing', 'Bigger numbers & ÷', 'Brackets & big times'],
     'lvl.count': ['Count to 5', 'Count to 7', 'Count to 10', 'Count to 12', 'Count one kind', 'Count to 20', 'Equal groups', 'Bigger groups', 'Groups & how many more', 'Counting champion'],
@@ -124,7 +131,7 @@
     'b.legend': ['Legendary', 'Buddy becomes Legendary'], 'b.level5': ['Level 5', 'Reach level 5 in any activity'], 'b.level10': ['Max Level', 'Reach level 10 in any activity'],
     'b.rich': ['Treasure Chest', 'Have 200 coins at once'], 'b.artist': ['Artist', 'Save a drawing in Art Studio'], 'b.memory': ['Elephant Memory', 'Win Memory Match with 3 stars'],
     'b.daily': ['Challenge Accepted', 'Complete a daily challenge'], 'b.answers100': ['100 Right Answers', 'Answer 100 questions correctly'], 'b.answers500': ['500 Right Answers', 'Answer 500 questions correctly'],
-    'b.quests': ['Quest Master', 'Finish all daily quests in one day'], 'b.speedster': ['Speedster', 'Score 15 in a Lightning Round'], 'b.bilingual': ['Bilingual', 'Finish lessons in English and Polish'],
+    'b.curious': ['Curious Mind', 'Ask your buddy 10 questions'], 'b.quests': ['Quest Master', 'Finish all daily quests in one day'], 'b.speedster': ['Speedster', 'Score 15 in a Lightning Round'], 'b.bilingual': ['Bilingual', 'Finish lessons in English and Polish'],
 
     'gate.title': 'Grown-ups only', 'gate.ask': 'To {reason}, please answer:', 'gate.wrong': "That's not right. Try again.", 'gate.help': 'Ask a grown-up for help!',
 
@@ -197,6 +204,13 @@
     'act.memory': 'Memory', 'act.memory.b': 'Odkrywaj karty i szukaj par',
     'act.art': 'Pracownia Plastyczna', 'act.art.b': 'Rysuj, maluj i stempluj',
     'act.lightning': 'Błyskawica', 'act.lightning.b': '60 sekund — ile zdążysz?',
+    'act.chat': 'Zapytaj: {pet}', 'act.chat.b': 'Pupil odpowiada na pytania — offline!',
+    'chat.placeholder': 'Zapytaj mnie o coś…', 'chat.send': 'Wyślij', 'chat.offline': '🔒 Mózg offline · bez zapisu rozmów', 'chat.thinking': '{pet} myśli…',
+    'chat.hear': 'Przeczytaj na głos', 'chat.infoT': 'Jak myśli {pet}?', 'chat.info': ['Malutka sieć neuronowa, która mieszka na tym urządzeniu (to tylko {n} liczb!), czyta twoje pytanie i rozpoznaje, o co chodzi — po polsku albo po angielsku.',
+      'Potem odpowiada umiejętność: kalkulator, który pokazuje kroki, pisownia, rymy, księga ciekawostek dla dzieci, quizy, żarty i więcej.',
+      'Niczego nie zmyśla: jeśli czegoś nie wie, mówi o tym. Bez internetu, bez innych AI, bez kont — a rozmowy nie są zapisywane.'],
+    'chat.you': 'Ty', 'chat.chip': '🧠 AI offline', 'home.talk': '💬 Pogadaj', 'pet.talk': 'Pogadaj',
+    's.chat': ['Rozmowa z pupilem (AI offline)', 'Mały mózg na tym urządzeniu odpowiada na pytania. Bez internetu, rozmowy nie są zapisywane.'], 'q.chat': 'Zadaj pupilowi 3 pytania',
 
     'lvl.math': ['Dodawanie do 5', 'Dodawanie do 10', 'Dodawanie i odejmowanie do 10', 'Dodawanie i odejmowanie do 20', 'Do 50 + porównywanie', 'Do 100 + ×2 ×5 ×10', 'Tabliczka mnożenia + brakujące liczby', 'Mnożenie i dzielenie', 'Większe liczby i dzielenie', 'Nawiasy i duże mnożenie'],
     'lvl.count': ['Liczenie do 5', 'Liczenie do 7', 'Liczenie do 10', 'Liczenie do 12', 'Liczenie jednego rodzaju', 'Liczenie do 20', 'Równe grupy', 'Większe grupy', 'Grupy i „o ile więcej”', 'Mistrz liczenia'],
@@ -273,7 +287,7 @@
     'b.legend': ['Legenda', 'Pupil staje się Legendarny'], 'b.level5': ['Poziom 5', 'Osiągnij poziom 5 w dowolnej grze'], 'b.level10': ['Najwyższy poziom', 'Osiągnij poziom 10 w dowolnej grze'],
     'b.rich': ['Skrzynia skarbów', 'Zbierz naraz 200 monet'], 'b.artist': ['Mała galeria', 'Zapisz rysunek w Pracowni'], 'b.memory': ['Pamięć słonia', 'Wygraj Memory na 3 gwiazdki'],
     'b.daily': ['Wyzwanie przyjęte', 'Ukończ wyzwanie dnia'], 'b.answers100': ['100 dobrych odpowiedzi', 'Odpowiedz dobrze 100 razy'], 'b.answers500': ['500 dobrych odpowiedzi', 'Odpowiedz dobrze 500 razy'],
-    'b.quests': ['Mistrz zadań', 'Wykonaj wszystkie zadania dnia'], 'b.speedster': ['Szybki jak błysk', 'Zdobądź 15 punktów w Błyskawicy'], 'b.bilingual': ['Dwa języki', 'Ukończ lekcje po polsku i po angielsku'],
+    'b.curious': ['Ciekawość świata', 'Zadaj pupilowi 10 pytań'], 'b.quests': ['Mistrz zadań', 'Wykonaj wszystkie zadania dnia'], 'b.speedster': ['Szybki jak błysk', 'Zdobądź 15 punktów w Błyskawicy'], 'b.bilingual': ['Dwa języki', 'Ukończ lekcje po polsku i po angielsku'],
 
     'gate.title': 'Tylko dla dorosłych', 'gate.ask': 'Aby {reason}, odpowiedz:', 'gate.wrong': 'To nie jest dobra odpowiedź. Spróbuj ponownie.', 'gate.help': 'Poproś dorosłego o pomoc!',
 

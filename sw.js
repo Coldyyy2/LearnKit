@@ -1,8 +1,8 @@
 /* LearnKit service worker: offline support. Bump VERSION when files change. */
-const VERSION = 'learnkit-v2';
+const VERSION = 'learnkit-v3';
 const SHELL = [
   './', './index.html', './css/style.css', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
-  './js/util.js', './js/i18n.js', './js/content.js', './js/pet.js', './js/store.js', './js/sound.js', './js/games.js', './js/app.js',
+  './js/util.js', './js/i18n.js', './js/content.js', './js/brain-core.js', './js/brain-kb.js', './js/brain-model.js', './js/brain.js', './js/pet.js', './js/store.js', './js/sound.js', './js/games.js', './js/app.js',
 ];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

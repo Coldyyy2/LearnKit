@@ -159,6 +159,21 @@ function seed() {
   }
   await page.click('.tool-btn[data-tool="brush"]');
   await shot(page, 'art-studio');
+
+  // ---------- buddy chat (offline AI) ----------
+  const say = async (pg, text) => {
+    const n = await pg.$$eval('.chat-log .msg.buddy:not(.typing)', (x) => x.length);
+    await pg.fill('.chat-text', text); await pg.press('.chat-text', 'Enter');
+    await pg.waitForFunction((k) => document.querySelectorAll('.chat-log .msg.buddy:not(.typing)').length > k, n, { timeout: 6000 });
+  };
+  await page.evaluate(() => LK.UI.go('chat'));
+  await page.waitForSelector('.chat-log .msg.buddy');
+  for (const q of ['what is 47 + 38', 'how do you spell giraffe', 'Sam has 4 apples and his mom gives him 3 more. How many now?']) await say(page, q);
+  await shot(page, 'chat-math');
+  for (const q of ['tell me about octopuses', 'what rhymes with cat', 'quiz me on the clock']) await say(page, q);
+  await shot(page, 'chat-quiz');
+  await page.click('.chat-who');
+  await shot(page, 'chat-info');
   await ctx.close();
 
   // ---------- phone ----------
@@ -190,6 +205,10 @@ function seed() {
   await shot(page, 'pl-phone-home');
   await page.evaluate(() => LK.games.startQuiz('words', { level: 4 }));
   await shot(page, 'pl-phone-words');
+  await page.evaluate(() => LK.UI.go('chat'));
+  await page.waitForSelector('.chat-log .msg.buddy');
+  for (const q of ['jak sie pisze zolw', 'ile to jest 100 podzielić przez 7']) await say(page, q);
+  await shot(page, 'pl-phone-chat');
   await ctx.close();
 
   await browser.close();

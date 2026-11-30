@@ -6,7 +6,7 @@
 
 **A learning app for kids aged 4–10, with a buddy that hatches, grows and evolves as they learn.**
 
-🇬🇧 English · 🇵🇱 Polski — 11 activities · 10 levels each · adaptive difficulty · read-aloud · works offline · no accounts, no ads, no tracking
+🇬🇧 English · 🇵🇱 Polski — 11 activities · 10 levels each · adaptive difficulty · an AI buddy that runs on the device · read-aloud · works offline · no accounts, no ads, no tracking
 
 <img src="docs/screenshots/home.png" alt="LearnKit home screen with the learning buddy, daily treasure, daily challenge and activity cards" width="860">
 
@@ -20,6 +20,7 @@
 - [English & Polish](#-languages-english-and-polish)
 - [Activities](#-activities)
 - [The learning buddy](#-the-learning-buddy)
+- [Buddy Brain: an offline AI helper](#-buddy-brain-an-offline-ai-helper)
 - [Adaptive difficulty & mistakes](#-adaptive-difficulty--mistakes)
 - [Lightning Round & Daily Quests](#-lightning-round-and-daily-quests)
 - [Rewards](#-rewards)
@@ -60,6 +61,7 @@ Polish is fully localized, not machine-translated:
 - **Grammar:** correct Polish plurals (*1 dzień · 3 dni*, *2 grupy · 5 grup*, *2 monety · 12 monet*).
 - **Brain Quiz:** a Polish quiz bank with local questions (the capital of Poland, the Vistula river, the eagle on the national emblem).
 - **Read-aloud:** uses a Polish voice when one is installed on the device.
+- **Buddy Brain:** the buddy understands questions in Polish too, even typed without Polish letters (*„jak sie pisze zolw”* → **żółw**).
 
 <table>
   <tr>
@@ -137,6 +139,73 @@ The buddies are drawn as **glossy 3D cartoon toys**. They have gradient shading,
 
 ---
 
+## 🧠 Buddy Brain: an offline AI helper
+
+Kids can tap **💬 Ask Sparky** (or whatever they named their buddy) and type a question. The buddy answers with a **small AI model that runs entirely on the device**. It needs no API keys, no tokens and no internet, and it never talks to other AI services.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/chat-math.png" alt="Buddy Brain solving 47 + 38 with column steps, spelling giraffe with letter tiles, and solving a word problem"><br><sub>Sums with steps, spelling with letter tiles, word problems</sub></td>
+    <td width="50%"><img src="docs/screenshots/chat-quiz.png" alt="Buddy Brain answering a fact about octopuses, finding rhymes, and running a clock quiz"><br><sub>Facts, rhymes and a clock quiz with answer buttons</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/chat-info.png" alt="Info window explaining how the buddy thinks"><br><sub>The ℹ️ button explains, in kid language, how the buddy thinks</sub></td>
+    <td align="center"><img src="docs/screenshots/pl-phone-chat.png" width="220" alt="Buddy Brain in Polish on a phone"><br><sub>In Polish on a phone: <i>żółw</i> with tricky letters, and 100 : 7 with steps</sub></td>
+  </tr>
+</table>
+
+### What the buddy can do
+
+- **Math with steps:** *"47 + 38"*, *"what is 6 times 7"*, *"ile to jest 100 podzielić przez 7"*. The buddy shows the working: carrying and borrowing in columns, splitting a multiplication into easy parts, and short division with a check at the end.
+- **Word problems:** *"Sam has 4 apples and gets 3 more…"*. The buddy explains *why* it adds, takes away, multiplies or divides. When the wording is unclear, it asks the child which operation fits instead of guessing.
+- **Spelling:** letter tiles with the tricky letters highlighted, plus tips (double letters, silent letters, Polish **ó / ż / rz**). It puts Polish letters back in (*zolw* → **żółw**). For a typo it asks *"Did you mean…?"*, and it never spells a word it doesn't know.
+- **Words:** rhymes, opposites and words that mean the same.
+- **Facts:** a fact book written for kids, with 158 facts on 65 topics (animals, space, the human body, nature, dinosaurs, Poland…), plus the Brain Quiz questions. If something isn't in the book, the buddy says it doesn't know. It never makes facts up.
+- **Quizzes:** *"quiz me on math / spelling / the clock"*. The questions come from the learning games at the child's own level, and right answers earn coins.
+- **More:** the time and date, counting, times tables, number facts (even or odd, prime, half, double), short explanations (*"how do I divide?"*), shapes, jokes and riddles.
+- **Feelings:** kind, encouraging replies when a child says they're sad, lonely, bored, angry, scared, tired or finding something hard. If a child is hard on themselves (*"I'm so dumb"*, *„jestem do niczego”*), the buddy gently asks them not to talk about themselves that way.
+- **Safety:** if a child writes that someone is hurting or bullying them, that they want to hurt themselves, or that they hate themselves or don't want to live, the buddy tells them to talk to a trusted grown-up right away. In Polish it also gives the free children's helpline **116 111**. These phrases are matched by fixed rules, and tests check that everyday sentences (*"my dad beat me at chess"*) don't trigger them.
+- **Privacy:** if a child types an email address, a phone number or where they live, the buddy reminds them to keep personal details private.
+
+### How it works
+
+```
+message ─► safety & privacy rules ─► math parser ─► neural network ─► skill ─► answer
+                                                    "what does the       calculator, dictionary,
+                                                     child want?"        fact book, quiz…
+```
+
+1. **Rules come first.** Safety, privacy and math expressions are handled by exact rules, so these never depend on a guess.
+2. **A tiny neural network works out what the child wants.** It picks one of 36 intents (spelling, rhyme, fact, word problem, feeling sad, joke…). It copes with English or Polish, typos, missing Polish letters and kid spelling such as *"wat rymes with cat"*, *"tel me a jok pls"* or *"jak sie pisze zolw"*.
+   - Words, word pairs and groups of three letters are hashed into 2,048 inputs.
+   - One hidden layer of 32 neurons feeds a choice between the 36 intents.
+   - It has **66,756 parameters** stored as 8-bit numbers, in an **88 KB** file (`js/brain-model.js`).
+   - On **294 hand-written messages kept out of its training data**, the network picks the right intent **98.0%** of the time. These messages were also used to check progress while the training data was being built, so real children will trip it up a little more often.
+   - When it isn't confident, the buddy says it isn't sure and offers buttons to choose from.
+3. **A skill writes the answer.** The network only *chooses* which skill answers. The answer itself comes from tested code: a calculator, a dictionary, a fact book or a quiz. That is why its sums are always right and its facts come only from the fact book.
+
+> **What it isn't:** Buddy Brain is not a general chatbot. It can't chat about anything at all, and it only knows the topics in its fact book. For anything else it says so and suggests something it *can* help with.
+
+### Privacy, built in
+
+- **No tokens, no API keys, no accounts.** There is nothing to sign up for and nothing to pay for.
+- **No other AI.** The model is trained by a script in this repository, and its weights ship with the app.
+- **No internet.** `index.html` sets the Content-Security-Policy `connect-src 'none'`, so the page *cannot* open a network connection (fetch, XHR, WebSocket, beacons). The end-to-end test checks that chatting makes **zero** network requests, and a unit test scans the code for network calls.
+- **Chats are not saved.** They live in memory and are gone when the app is closed.
+- **Read-aloud** prefers voices that run on the device.
+- Grown-ups can switch the chat off in the Grown-up Zone.
+
+### Training the model yourself
+
+```bash
+npm run train      # takes under a minute on an ordinary computer; no GPU needed
+```
+
+- **Training data:** `scripts/brain-data.js` builds 14,338 training sentences in English and Polish from templates. It adds kid-style typos, shorthand (*u*, *pls*), stretched letters (*heyyy*) and missing Polish letters.
+- **Training:** `scripts/train-brain.js` trains the network with Adam from a fixed random seed, so every run produces exactly the same model. It then tests the model on the hand-written messages in `tests/brain-eval.js` and writes `js/brain-model.js` as 8-bit weights.
+
+---
+
 ## 📈 Adaptive difficulty & mistakes
 
 - **Age groups:** at setup, kids pick Little Learner (4–5), Explorer (6–7) or Champion (8–10). This sets the starting level and lesson length (6, 8 or 10 questions).
@@ -166,7 +235,7 @@ The buddies are drawn as **glossy 3D cartoon toys**. They have gradient shading,
 
 - **Earning:** 🪙 coins, ⭐ stars and 🔥 answer streaks.
 - **Daily:** a 🎁 daily treasure chest and a 🎯 **daily challenge** worth double coins.
-- **Badges:** 27 collectable badges, including *Bilingual* for finishing lessons in both languages.
+- **Badges:** 28 collectable badges, including *Bilingual* for finishing lessons in both languages and *Curious Mind* for asking the buddy questions.
 - **Celebrations:** confetti and cheerful sound effects (made in the browser, so there are no audio files).
 
 <table>
@@ -185,13 +254,13 @@ A multiplication question keeps kids out. Inside:
 - **Last 7 days** of learning time, plus accuracy, level and time spent for each activity.
 - **Insights:** strengths and topics that need practice.
 - **Manual level control** for any activity.
-- **Settings:** language (English / Polski), sound, voice, read-aloud, automatic difficulty and age group.
+- **Settings:** language (English / Polski), sound, voice, read-aloud, automatic difficulty, age group, and whether the **Buddy chat (offline AI)** is switched on.
 - **Daily screen-time limit:** shows a friendly *"time for a break"* screen, with a "+15 minutes today" option.
 - **Multiple learners** on one device, plus **backup & restore** to a file.
 
 <p align="center"><img src="docs/screenshots/parent-zone.png" alt="Grown-up Zone with progress, insights and settings" width="760"></p>
 
-> 🔒 **Privacy:** all progress is stored in the browser on the device. LearnKit has no sign-up and sends no data anywhere. The only network request is the Google Fonts stylesheet, and a fallback font is used when offline.
+> 🔒 **Privacy:** all progress is stored in the browser on the device. LearnKit has no sign-up and sends no data anywhere. The page's security policy blocks all network connections from the app's code. The only thing it downloads is the Google Fonts stylesheet and its fonts, and a fallback font is used when offline.
 
 ---
 
@@ -213,14 +282,16 @@ The layout adapts to any screen size and has big touch targets. It can also be u
 ## 🧪 Tests
 
 ```bash
-npm test               # unit tests: question generators (EN + PL) and translations
+npm test               # unit tests: question generators (EN + PL), translations and Buddy Brain
 npm start              # (in another terminal) static server on :8765
 npm run e2e            # plays through the whole app in Chromium (Playwright)
 npm run screenshots    # regenerates the images in docs/screenshots/
+npm run train          # retrains Buddy Brain's neural network
 ```
 
 - **Unit tests:** generate over **40,000 questions** across every activity, level and language. They also check that the Polish translation covers every English key. They check that each question has exactly one correct answer among unique choices, that sums are right, that counts match the pictures, that clock times are valid, that spelling tiles contain every needed letter, and that memory decks pair up without ambiguity.
-- **End-to-end test:** covers onboarding, every activity, the Lightning Round, Daily Quests, switching language, a full Polish playthrough, hatching, levelling up and down, hints, the number keypad, memory, feeding, the bubble game, naps, the shop, evolution, the parent gate, the time limit, persistence after reload, Art Studio and phone layouts.
+- **Buddy Brain tests:** check the model's size and its accuracy on hand-written messages in each language. They also check 400 random sums against the real answers, column steps, word problems, spelling with Polish letters, rhymes, facts that must and must not be given, the time, safety replies (without false alarms such as *"my dad beat me at chess"*), privacy reminders, quiz scoring, and that every suggestion button leads to the right skill. A scan of the code makes sure nothing can reach the network.
+- **End-to-end test:** covers onboarding, every activity, the Lightning Round, Daily Quests, switching language, a full Polish playthrough, hatching, levelling up and down, hints, the number keypad, memory, feeding, the bubble game, naps, the shop, evolution, the parent gate, the time limit, persistence after reload, Art Studio, chatting with the buddy in both languages (with zero network requests) and phone layouts.
 
 ---
 
@@ -232,6 +303,10 @@ css/style.css           all styles (responsive, reduced-motion aware)
 js/util.js              DOM helper & utilities
 js/i18n.js              English & Polish interface translations
 js/content.js           question generators + EN/PL word data (pure, unit-tested)
+js/brain-core.js        Buddy Brain: text tools, math parser, neural-network runtime
+js/brain-kb.js          Buddy Brain: kid-friendly fact book, jokes, rhymes, dictionary
+js/brain-model.js       Buddy Brain: the trained network (8-bit weights, generated)
+js/brain.js             Buddy Brain: understanding a message and choosing the skill that answers
 js/pet.js               buddy drawing (SVG), moods, needs, levels
 js/store.js             profiles, saving, rewards, badges, shop, adaptive difficulty
 js/sound.js             synthesized sound effects + text-to-speech
@@ -239,7 +314,9 @@ js/games.js             quiz engine, lightning round, memory match, art studio
 js/app.js               screens & navigation
 sw.js                   offline cache (service worker)
 manifest.webmanifest    install-to-home-screen metadata
-tests/                  unit + end-to-end tests
+tests/                  unit + end-to-end tests (brain-eval.js = hand-written messages, never trained on)
+scripts/brain-data.js   training sentences for Buddy Brain (EN + PL)
+scripts/train-brain.js  trains and compresses the network → js/brain-model.js
 scripts/screenshots.js  regenerates README screenshots
 docs/screenshots/       images used in this README
 ```

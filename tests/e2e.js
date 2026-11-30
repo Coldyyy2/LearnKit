@@ -318,6 +318,42 @@ const OUT = process.argv[3] || null;
   await page.evaluate(() => LK.Store.setLang('en'));
   await page.evaluate(() => LK.UI.go('home'));
 
+  // buddy chat (offline AI): answers correctly and makes zero network requests
+  const chatReqs = [];
+  const onReq = (r) => chatReqs.push(r.url());
+  page.on('request', onReq);
+  await page.click('.talk-btn');
+  await page.waitForSelector('.chat-log .msg.buddy');
+  const say = async (pg, text, chip) => {
+    const n = await pg.$$eval('.chat-log .msg.buddy:not(.typing)', (x) => x.length);
+    if (chip) await pg.click(chip); else { await pg.fill('.chat-text', text); await pg.press('.chat-text', 'Enter'); }
+    await pg.waitForFunction((k) => document.querySelectorAll('.chat-log .msg.buddy:not(.typing)').length > k, n, { timeout: 6000 });
+    return pg.$eval('.chat-log .msg.buddy:not(.typing):last-child .msg-bubble', (e) => e.innerText);
+  };
+  check((await say(page, 'what is 6 x 7')).includes('42'), 'buddy solves math');
+  check((await say(page, 'how do you spell giraffe')) && (await page.$$('.chat-log .msg:last-child .spell-tile')).length === 7, 'buddy spells with letter tiles');
+  check(/hat/.test(await say(page, 'what rhymes with cat')), 'buddy finds rhymes');
+  check(/legs|8/.test(await say(page, 'how many legs does a spider have')), 'buddy answers from its fact book');
+  check(/kind words/.test(await say(page, 'you are stupid')), 'buddy asks for kind words');
+  await page.evaluate(() => { LK.Store.active().levels.math = 3; });
+  await say(page, 'quiz me on math');
+  const coinsChat = await page.evaluate(() => LK.Store.active().coins);
+  const labels = await page.$$eval('.chip-btn.answer', (els) => els.map((e) => e.textContent));
+  let quizDone = false;
+  for (const lb of labels) {
+    const btn = await page.$(`.chip-btn.answer:text-is("${lb}")`);
+    if (!btn) continue;
+    const txt = await say(page, null, `.chip-btn.answer:text-is("${lb}")`);
+    if (!/again/i.test(txt)) { quizDone = true; break; }
+  }
+  const coinsChatAfter = await page.evaluate(() => LK.Store.active().coins);
+  check(quizDone && coinsChatAfter >= coinsChat, `chat quiz checks answers (coins ${coinsChat} → ${coinsChatAfter})`);
+  await shot(page, 'chat');
+  page.off('request', onReq);
+  check(chatReqs.length === 0, `the chat made zero network requests (${chatReqs.length})`);
+  check(await page.evaluate(() => !!document.querySelector('meta[http-equiv="Content-Security-Policy"][content*="connect-src \'none\'"]')), 'page forbids network connections (CSP)');
+  await page.evaluate(() => LK.UI.go('home'));
+
   // art studio
   await page.click('.act-card:has-text("Art Studio")');
   await page.waitForSelector('.art-canvas');
@@ -376,6 +412,13 @@ const OUT = process.argv[3] || null;
   await playQuiz(ph, (i) => (i === 1 ? 'wrong-right' : 'right'));
   const phProf = await ph.evaluate(() => LK.Store.active());
   check(phProf.stats.spell.rounds === 1 && phProf.langs.includes('pl'), 'Polish spelling round completed');
+  await ph.evaluate(() => LK.UI.go('chat'));
+  await ph.waitForSelector('.chat-log .msg.buddy');
+  check((await say(ph, 'ile to jest dwanaście podzielić przez cztery')).includes('3'), 'buddy solves math in Polish');
+  check(/ŻÓŁW/.test(await say(ph, 'jak sie pisze zolw')), 'buddy restores Polish letters when spelling');
+  await shot(ph, 'phone-chat');
+  const sw3 = await ph.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  check(!sw3, 'no horizontal scroll in chat on phone');
   await ph.evaluate(() => LK.UI.go('pet'));
   await shot(ph, 'phone-pet', true);
   await ph.evaluate(() => LK.games.startMemory({ level: 10 }));

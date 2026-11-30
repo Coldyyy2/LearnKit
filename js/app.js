@@ -295,7 +295,9 @@
       h('div', { class: 'pet-card-info' },
         h('div', { class: 'pet-card-name' }, p.pet.name, h('small', null, ` · ${P.stageName(P.stageFor(p.pet).id)}${p.pet.hatched ? ' · ' + t('lv', { n: P.levelFromXp(p.pet.xp) }) : ''}`)),
         p.pet.hatched ? h('div', { class: 'needs' }, bar('🍎', p.pet.hunger, 'food'), bar('😊', p.pet.fun, 'fun'), bar('⚡', p.pet.energy, 'energy')) : h('div', { class: 'egg-hint' }, t('home.eggHint')),
-        h('button', { class: 'btn btn-soft small', onclick: () => UI.go('pet') }, p.pet.hatched ? t('home.visit', { name: p.pet.name }) : t('home.seeEgg'))));
+        h('div', { class: 'row gap wrap' },
+          h('button', { class: 'btn btn-soft small', onclick: () => UI.go('pet') }, p.pet.hatched ? t('home.visit', { name: p.pet.name }) : t('home.seeEgg')),
+          p.settings.chat ? h('button', { class: 'btn btn-primary small talk-btn', onclick: () => UI.go('chat') }, t('home.talk')) : null)));
 
     const extras = [];
     if (S.canClaimDaily(p)) {
@@ -315,13 +317,14 @@
     extras.push(h('button', { class: 'daily-challenge' + (dDone ? ' done' : ''), style: { '--act': dc.color }, onclick: () => UI.go('intro', { id: dc.id }) },
       h('span', { class: 'dc-ic' }, dc.icon), h('div', null, h('small', null, t('home.challenge')), h('b', null, S.actName(dc)), h('small', null, dDone ? t('home.challengeDone') : t('home.double')))));
 
-    const order = S.ACTIVITIES.slice().sort((a, b) => (b.ages.includes(p.tier) ? 1 : 0) - (a.ages.includes(p.tier) ? 1 : 0));
+    const order = S.ACTIVITIES.filter((a) => a.kind !== 'chat' || p.settings.chat).sort((a, b) => (b.ages.includes(p.tier) ? 1 : 0) - (a.ages.includes(p.tier) ? 1 : 0));
     const grid = h('div', { class: 'act-grid' }, order.map((a, i) => {
       const meta = a.kind === 'art' ? h('div', { class: 'act-meta' }, h('span', { class: 'lvl-chip' }, t('home.free')))
+        : a.kind === 'chat' ? h('div', { class: 'act-meta' }, h('span', { class: 'lvl-chip' }, t('chat.chip')))
         : a.kind === 'lightning' ? h('div', { class: 'act-meta' }, h('span', { class: 'lvl-chip' }, t('home.best', { n: p.lightning.best })), starsRow(p.stats.lightning.bestStars))
           : h('div', { class: 'act-meta' }, h('span', { class: 'lvl-chip' }, t('lv', { n: p.levels[a.id] })), starsRow(p.stats[a.id].bestStars));
-      return h('button', { class: 'act-card pop-in' + (a.kind === 'lightning' ? ' special' : ''), dataset: { act: a.id }, style: { '--act': a.color, animationDelay: i * 35 + 'ms' },
-        onclick: () => { LK.Sound.play('pop'); UI.go(a.kind === 'art' ? 'art' : 'intro', { id: a.id }); } },
+      return h('button', { class: 'act-card pop-in' + (a.kind === 'lightning' ? ' special' : a.kind === 'chat' ? ' special chat' : ''), dataset: { act: a.id }, style: { '--act': a.color, animationDelay: i * 35 + 'ms' },
+        onclick: () => { LK.Sound.play('pop'); UI.go(a.kind === 'art' ? 'art' : a.kind === 'chat' ? 'chat' : 'intro', { id: a.id }); } },
       h('span', { class: 'act-ic' }, a.icon), h('b', null, S.actName(a)), h('small', null, S.actBlurb(a)), meta);
     }));
 
@@ -416,6 +419,110 @@
   }
 
   SCREENS.art = () => LK.games.startArt();
+
+  // ---------- chat with the buddy (offline AI) ----------
+  // The conversation lives only in memory while the app is open: it is never saved or sent anywhere.
+  const chats = new Map();
+  function chatFor(p) {
+    if (!chats.has(p.id)) chats.set(p.id, { brain: LK.Brain.createBrain(), log: [], chips: null });
+    return chats.get(p.id);
+  }
+  SCREENS.chat = () => {
+    const p = S.active();
+    if (!p || !p.settings.chat) return UI.go('home');
+    const C = chatFor(p);
+    const ctx = () => ({ lang: I.lang, kidName: p.name, tier: p.tier, levels: p.levels, pet: p.pet, now: new Date() });
+    const head = h('div', { class: 'chat-ava', html: P.svg(p.pet, { mood: 'happy' }) });
+    const log = h('main', { class: 'chat-log', 'aria-live': 'polite' });
+    const chipRow = h('div', { class: 'chat-chips', role: 'group', 'aria-label': 'Ideas' });
+    const input = h('input', { class: 'chat-text', type: 'text', maxlength: '200', placeholder: t('chat.placeholder'), 'aria-label': t('chat.placeholder'), autocomplete: 'off', enterkeyhint: 'send' });
+    const sendBtn = h('button', { class: 'chat-send', type: 'submit', 'aria-label': t('chat.send') }, '➤');
+    const form = h('form', { class: 'chat-input' }, input, sendBtn);
+    const info = () => {
+      const n = LK.Brain.info().params.toLocaleString(I.lang === 'pl' ? 'pl-PL' : 'en-US');
+      UI.modal({ icon: '🧠', title: t('chat.infoT', { pet: p.pet.name }), body: h('div', { class: 'chat-info' }, I.raw('chat.info').map((x) => h('p', null, x.replace('{n}', n)))) });
+    };
+    UI.show(h('div', { class: 'screen chat-screen' },
+      h('header', { class: 'topbar chat-head' },
+        h('button', { class: 'icon-btn', 'aria-label': t('back'), onclick: () => UI.go('home') }, '←'),
+        h('button', { class: 'chat-who', onclick: info, 'aria-label': t('chat.infoT', { pet: p.pet.name }) }, head,
+          h('div', null, h('b', null, t('act.chat', { pet: p.pet.name })), h('small', { class: 'offline-badge' }, t('chat.offline')))),
+        h('div', { class: 'spacer' }),
+        h('button', { class: 'icon-btn', 'aria-label': t('chat.infoT', { pet: p.pet.name }), onclick: info }, 'ℹ️')),
+      log, chipRow, form), 'chat');
+    UI.setKey(null);
+
+    const scroll = () => requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
+    const kidMsg = (text) => h('div', { class: 'msg kid' }, h('div', { class: 'msg-bubble' }, text), h('span', { class: 'avatar' }, p.avatar));
+    function buddyMsg(r) {
+      const parts = [h('div', { class: 'msg-text' }, r.text)];
+      if (r.big) parts.push(h('div', { class: 'chat-big' }, r.big));
+      const qv = r.quiz && r.quiz.q.visual;
+      if (qv && !(qv.type === 'big' && r.text.includes(qv.text))) { const v = LK.games.renderVisual(qv, {}); if (v) parts.push(h('div', { class: 'chat-visual' }, v)); }
+      if (r.clock) parts.push(h('div', { class: 'chat-visual small', html: LK.games.clockSvg(r.clock.h, r.clock.m) }));
+      if (r.shape) parts.push(h('div', { class: 'chat-visual small', html: LK.games.shapeSvg(r.shape.shape, r.shape.color) }));
+      if (r.spell) parts.push(h('div', { class: 'spell-tiles', 'aria-label': r.spelled || r.spell.word }, r.spell.tiles.map((x, i) => h('span', { class: 'spell-tile' + (x.tricky ? ' tricky' : ''), style: { animationDelay: i * 70 + 'ms' } }, x.ch))));
+      if (r.seq) parts.push(h('div', { class: 'chat-seq' }, r.seq.map((x, i) => h('span', { style: { animationDelay: Math.min(i, 20) * 40 + 'ms' } }, String(x)))));
+      if (r.steps && r.steps.length) parts.push(h('ol', { class: 'chat-steps' }, r.steps.map((x) => h('li', null, x))));
+      if (r.tip) parts.push(h('div', { class: 'chat-tip' }, '💡 ' + r.tip));
+      const speak = h('button', { class: 'msg-speak', 'aria-label': t('chat.hear'), onclick: () => LK.Sound.speak(r.speak || r.text) }, '🔊');
+      return h('div', { class: 'msg buddy' + (r.safety ? ' safety' : '') }, h('div', { class: 'msg-ava', html: P.svg(p.pet, { mood: r.mood === 'sleepy' ? 'sleepy' : r.mood === 'sad' ? 'sad' : r.mood || 'happy' }) }), h('div', { class: 'msg-bubble' }, parts, speak));
+    }
+    function setChips(chips) {
+      C.chips = chips;
+      chipRow.textContent = '';
+      (chips || []).forEach((c) => {
+        const chip = typeof c === 'string' ? { label: c, send: c } : c;
+        chipRow.appendChild(h('button', { class: 'chip-btn' + (chip.go ? ' go' : '') + (chip.answer ? ' answer' : ''), type: 'button', onclick: () => {
+          LK.Sound.play('tap');
+          if (chip.go) return UI.go(chip.go === 'lightning' || chip.go === 'memory' ? 'intro' : chip.go, { id: chip.go });
+          send(chip.send || chip.label, chip.intent ? { intent: chip.intent } : null, chip.label);
+        } }, chip.label));
+      });
+    }
+    let busy = false;
+    function show(r, instant) {
+      const el = buddyMsg(r);
+      C.log.push(el);
+      log.appendChild(el);
+      head.innerHTML = P.svg(p.pet, { mood: r.mood === 'sleepy' || r.mood === 'sad' ? r.mood : 'ecstatic' });
+      setChips(r.chips);
+      scroll();
+      if (!instant && (p.settings.readAloud || p.tier === 1)) LK.Sound.speak(r.speak || r.text);
+    }
+    function send(text, hint, label) {
+      text = String(text || '').trim();
+      if (!text || busy) return;
+      busy = true;
+      const km = kidMsg(label || text);
+      C.log.push(km); log.appendChild(km);
+      input.value = '';
+      sendBtn.disabled = true;
+      const typing = h('div', { class: 'msg buddy typing' }, h('div', { class: 'msg-ava', html: P.svg(p.pet, { mood: 'happy' }) }), h('div', { class: 'msg-bubble', 'aria-label': t('chat.thinking', { pet: p.pet.name }) }, h('span'), h('span'), h('span')));
+      log.appendChild(typing); scroll();
+      const r = C.brain.reply(text, ctx(), hint);
+      const ev = S.chatEvent(p, r.event);
+      UI.later(() => {
+        typing.remove();
+        busy = false;
+        sendBtn.disabled = !input.value.trim();
+        show(r);
+        if (r.event && r.event.type === 'quiz') {
+          if (r.event.correct) { LK.Sound.play('correct'); UI.confetti(40, log.lastChild); UI.later(() => { LK.Sound.play('coin'); UI.toast(`+${ev.coins} 🪙`, 1200); }, 300); }
+          else LK.Sound.play('wrong');
+        } else if (r.event && r.event.type === 'celebrate') { UI.confetti(60); LK.Sound.play('levelup'); }
+        else LK.Sound.play('pop');
+        ev.badges.forEach((b) => UI.badgePopup(b));
+        if (!('ontouchstart' in root)) input.focus({ preventScroll: true });
+      }, 350 + Math.min(500, r.text.length * 6));
+    }
+    form.addEventListener('submit', (e) => { e.preventDefault(); send(input.value); });
+    input.addEventListener('input', () => { sendBtn.disabled = !input.value.trim(); });
+    sendBtn.disabled = true;
+
+    if (C.log.length) { C.log.forEach((el) => log.appendChild(el)); setChips(C.chips); scroll(); }
+    else show(C.brain.welcome(ctx()), true);
+  };
 
   // ---------- results ----------
   SCREENS.results = ({ act, summary, correct, total, memory, lightning }) => {
@@ -595,7 +702,8 @@
       h('button', { class: 'act-btn feed', onclick: showFood }, h('span', null, '🍎'), t('pet.feed')),
       h('button', { class: 'act-btn play', onclick: doPlay }, h('span', null, '🫧'), t('pet.play')),
       h('button', { class: 'act-btn nap', onclick: doNap }, h('span', null, '😴'), t('pet.nap')),
-      h('button', { class: 'act-btn wear', onclick: showWardrobe }, h('span', null, '👗'), t('pet.dress')));
+      h('button', { class: 'act-btn wear', onclick: showWardrobe }, h('span', null, '👗'), t('pet.dress')),
+      p.settings.chat ? h('button', { class: 'act-btn talk', onclick: () => UI.go('chat') }, h('span', null, '💬'), t('pet.talk')) : null);
     function rename() {
       const input = h('input', { class: 'text-input', type: 'text', maxlength: '14', value: pet.name, 'aria-label': t('pet.renameT') });
       UI.modal({ title: t('pet.renameT'), body: input, buttons: [{ label: t('save'), cls: 'btn-primary', onClick: () => { const v = input.value.trim(); if (v) { pet.name = v.slice(0, 14); S.save(); SCREENS.pet(); } } }, { label: t('cancel') }] });
@@ -811,7 +919,7 @@
             h('div', { class: 'insight warn' }, h('b', null, t('p.practice')), needs.length ? h('ul', null, needs.map((x) => h('li', null, `${topicLabel(x.k)} — ${Math.round(x.acc * 100)}%`))) : h('small', null, t('p.noPractice'))))),
         section(t('p.settings'),
           setRow('s.lang', langPicker()),
-          toggle('sound', 's.sound'), toggle('voice', 's.voice'), toggle('readAloud', 's.read'), toggle('autoLevel', 's.auto'),
+          toggle('sound', 's.sound'), toggle('voice', 's.voice'), toggle('readAloud', 's.read'), toggle('autoLevel', 's.auto'), toggle('chat', 's.chat'),
           h('div', { class: 'setting' }, h('div', null, h('b', null, t('s.limit')), h('small', null, t('s.used', { n: S.minutesToday(p) }) + (extraToday ? t('s.extra', { n: extraToday }) : ''))), limitSel),
           s.timeLimit ? h('button', { class: 'btn btn-soft small', onclick: () => { s.extraMinutes = { [today]: extraToday + 15 }; S.save(); UI.toast(t('p.added15')); SCREENS.parent(); } }, t('s.add15')) : null,
           setRow('s.age', tierSel),

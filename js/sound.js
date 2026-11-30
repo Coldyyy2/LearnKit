@@ -55,7 +55,9 @@
     const pre = lang.slice(0, 2).toLowerCase();
     const mine = vs.filter((v) => (v.lang || '').toLowerCase().replace('_', '-').startsWith(pre));
     const nice = pre === 'pl' ? /zosia|ewa|paulina|maja|google polski|female/i : /samantha|karen|female|zira|aria|jenny|google us english/i;
-    return mine.find((v) => nice.test(v.name)) || mine.find((v) => v.localService) || mine[0] || null;
+    // Prefer voices that run on the device itself, so read-aloud also works offline and privately.
+    const local = mine.filter((v) => v.localService);
+    return local.find((v) => nice.test(v.name)) || local[0] || mine.find((v) => nice.test(v.name)) || mine[0] || null;
   }
   if (root.speechSynthesis) {
     try { root.speechSynthesis.onvoiceschanged = () => { Object.keys(voices).forEach((k) => delete voices[k]); }; } catch (e) { /* ignore */ }

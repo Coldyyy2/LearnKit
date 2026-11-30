@@ -16,6 +16,7 @@
     { id: 'shapes', name: 'Shapes & Colors', icon: '🔷', color: '#2ec4b6', blurb: 'Shapes, sides & color mixing', kind: 'quiz', ages: [1, 2, 3] },
     { id: 'quiz', name: 'Brain Quiz', icon: '🧠', color: '#9b5de5', blurb: 'Animals, space & science', kind: 'quiz', ages: [1, 2, 3] },
     { id: 'memory', name: 'Memory Match', icon: '🃏', color: '#f15bb5', blurb: 'Flip cards, find pairs', kind: 'memory', ages: [1, 2, 3] },
+    { id: 'chat', name: 'Ask Buddy', icon: '💬', color: '#7c5cff', blurb: 'Offline AI helper', kind: 'chat', ages: [1, 2, 3] },
     { id: 'lightning', name: 'Lightning Round', icon: '⚡', color: '#ff9f1c', blurb: '60 seconds', kind: 'lightning', ages: [1, 2, 3] },
     { id: 'art', name: 'Art Studio', icon: '🎨', color: '#00bbf9', blurb: 'Draw, paint & stamp', kind: 'art', ages: [1, 2, 3] },
   ];
@@ -92,11 +93,12 @@
     { id: 'quests', icon: '🗺️', name: 'Quest Master', desc: 'Finish all daily quests in one day' },
     { id: 'speedster', icon: '⚡', name: 'Speedster', desc: 'Score 15 in a Lightning Round' },
     { id: 'bilingual', icon: '🌍', name: 'Bilingual', desc: 'Finish lessons in English and Polish' },
+    { id: 'curious', icon: '💬', name: 'Curious Mind', desc: 'Ask your buddy 10 questions' },
   ];
 
   // ---------- translated names ----------
   const t = (k, v) => LK.i18n.t(k, v);
-  const actName = (a) => t('act.' + a.id);
+  const actName = (a) => t('act.' + a.id, { pet: (Store.active() && Store.active().pet.name) || 'Buddy' });
   const actBlurb = (a) => t('act.' + a.id + '.b');
   const itemName = (it) => t((it.slot ? 'item.' : 'food.') + it.id);
   const tierName = (n) => t('tier.' + n);
@@ -112,6 +114,7 @@
     streak: { target: (tier) => [4, 5, 6][tier - 1], reward: 10 },
     lightning: { target: () => 1, reward: 10 },
     daily: { target: () => 1, reward: 10 },
+    chat: { target: () => 3, reward: 5 },
   };
   const QUEST_BONUS = 25;
   function quests(p) {
@@ -137,7 +140,7 @@
       });
     };
     if (type === 'correct') bump('correct', v || 0);
-    else if (type === 'feed' || type === 'play' || type === 'lightning') bump(type, 1);
+    else if (type === 'feed' || type === 'play' || type === 'lightning' || type === 'chat') bump(type, 1);
     else if (type === 'lesson') {
       if (!Q.acts.includes(v.activity)) { Q.acts.push(v.activity); bump('activities', 1); }
       if (v.stars === 3) bump('stars3', 1);
@@ -158,6 +161,28 @@
     const got = [];
     award(p, 'quests', got); checkCoins(p, got); save(true);
     return { coins: QUEST_BONUS, badges: got };
+  }
+
+  // ---------- buddy chat ----------
+  /** Called for each message the child sends to the buddy (nothing about the message itself is stored). */
+  function chatEvent(p, ev) {
+    const got = [];
+    p.counters.chats++;
+    questEvent(p, 'chat');
+    let coins = 0;
+    if (ev && ev.type === 'quiz' && ev.correct) {
+      coins = ev.first ? 2 : 1;
+      p.coins += coins;
+      p.counters.correct++;
+      questEvent(p, 'correct', 1);
+      if (p.counters.correct >= 100) award(p, 'answers100', got);
+      if (p.counters.correct >= 500) award(p, 'answers500', got);
+      if (p.pet.hatched) p.pet.xp += ev.first ? 4 : 2;
+    }
+    if (p.counters.chats >= 10) award(p, 'curious', got);
+    checkCoins(p, got);
+    save();
+    return { coins, badges: got.filter(Boolean) };
   }
 
   // ---------- lightning round ----------
@@ -231,10 +256,10 @@
     p.daily = Object.assign({ claimed: '', done: '' }, p.daily);
     p.usage = p.usage || {}; // date -> seconds
     p.history = Array.isArray(p.history) ? p.history.slice(-60) : [];
-    p.counters = Object.assign({ feeds: 0, plays: 0, correct: 0, bestRun: 0, lessons: 0 }, p.counters);
+    p.counters = Object.assign({ feeds: 0, plays: 0, correct: 0, bestRun: 0, lessons: 0, chats: 0 }, p.counters);
     p.owned = Array.isArray(p.owned) ? p.owned : ['meadow'];
     if (!p.owned.includes('meadow')) p.owned.push('meadow');
-    p.settings = Object.assign({ sound: true, voice: true, readAloud: tier === 1, autoLevel: true, timeLimit: 0, extraMinutes: {}, music: false }, p.settings);
+    p.settings = Object.assign({ sound: true, voice: true, readAloud: tier === 1, autoLevel: true, timeLimit: 0, extraMinutes: {}, music: false, chat: true }, p.settings);
     if (!p.pet) p.pet = LK.Pet.newPet('cat', 'pink', 'Buddy');
     p.pet.wear = Object.assign({ hat: null, glasses: null, neck: null }, p.pet.wear);
     p.pet.room = p.pet.room || 'meadow';
@@ -460,7 +485,7 @@
     init() { this.data = load(); LK.i18n.set(this.data.lang); return this; },
     save, active, setActive, addProfile, deleteProfile, newProfile, migrateProfile, award, checkIn,
     dailyReward, canClaimDaily, claimDaily, dailyChallenge, addUsage, minutesToday, timeLimitReached,
-    finishRound, finishLightning, quests, questEvent, questText, claimQuest, claimQuestBonus, QUEST_BONUS,
+    finishRound, finishLightning, chatEvent, quests, questEvent, questText, claimQuest, claimQuestBonus, QUEST_BONUS,
     actName, actBlurb, itemName, tierName, badgeText,
     setLang(lang) { LK.i18n.set(lang); this.data.lang = LK.i18n.lang; save(true); },
     feed, play, nap, wake, buy, equip, checkCoins, checkStageBadges,
