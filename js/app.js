@@ -939,11 +939,7 @@
       { label: t('p.deleteForever'), cls: 'btn-danger', onClick: () => { S.deleteProfile(p.id); UI.toast(t('p.removed')); UI.go('welcome'); } }] });
   }
   function exportData() {
-    const blob = new Blob([JSON.stringify(S.data, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `learnkit-backup-${dateStr()}.json`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    LK.util.saveFile(`learnkit-backup-${dateStr()}.json`, 'application/json', JSON.stringify(S.data, null, 2));
     UI.toast(t('p.backupDone'));
   }
   function importData(e) {
@@ -1005,17 +1001,23 @@
     try {
       history.replaceState({ lk: 'base' }, '');
       history.pushState({ lk: 'app' }, '');
-      root.addEventListener('popstate', () => {
-        history.pushState({ lk: 'app' }, '');
-        if (document.querySelector('.overlay')) return;
-        if (currentScreen === 'game') { const x = document.querySelector('.game-head .icon-btn'); if (x) x.click(); return; }
-        if (currentScreen !== 'home' && S.active()) UI.go('home');
-      });
+      root.addEventListener('popstate', () => { history.pushState({ lk: 'app' }, ''); goBack(); });
     } catch (e) { /* ignore */ }
 
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/[?&]nosw/.test(location.search)) {
+    // The Android app asks before closing: back steps out of games and screens, and only leaves from home.
+    root.LKAndroidBack = () => (goBack() ? 'handled' : 'exit');
+
+    // the Android app ships every file inside the app, so it needs no offline cache
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/[?&]nosw/.test(location.search) && !root.LearnKitAndroid) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
+  }
+  /** Back button / gesture. Returns false when there is nothing left to go back to. */
+  function goBack() {
+    if (document.querySelector('.overlay')) return true; // a dialog is open: it stays until answered
+    if (currentScreen === 'game') { const x = document.querySelector('.game-head .icon-btn'); if (x) x.click(); return true; }
+    if (currentScreen !== 'home' && S.active()) { UI.go('home'); return true; }
+    return false;
   }
   LK.boot = boot;
   boot();

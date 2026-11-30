@@ -1,7 +1,7 @@
 /* LearnKit service worker: offline support. Bump VERSION when files change. */
-const VERSION = 'learnkit-v3';
+const VERSION = 'learnkit-v4';
 const SHELL = [
-  './', './index.html', './css/style.css', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
+  './', './index.html', './css/style.css', './css/fonts.css', './fonts/fredoka-latin.woff2', './fonts/fredoka-latin-ext.woff2', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
   './js/util.js', './js/i18n.js', './js/content.js', './js/brain-core.js', './js/brain-kb.js', './js/brain-model.js', './js/brain.js', './js/pet.js', './js/store.js', './js/sound.js', './js/games.js', './js/app.js',
 ];
 self.addEventListener('install', (e) => {
@@ -14,13 +14,11 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  const sameOrigin = url.origin === self.location.origin;
-  const isFont = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
-  if (!sameOrigin && !isFont) return;
+  // everything the app uses (fonts included) is on its own origin
+  if (new URL(req.url).origin !== self.location.origin) return;
   e.respondWith(
     fetch(req).then((res) => {
-      if (res && (res.ok || res.type === 'opaque')) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
+      if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
   );

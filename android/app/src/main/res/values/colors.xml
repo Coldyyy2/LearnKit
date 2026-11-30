@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the cream page background from css/style.css -->
+    <color name="background">#FFF4E6</color>
+</resources>

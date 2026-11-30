@@ -60,5 +60,29 @@
     return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
-  LK.util = { h, clamp, dateStr, daysBetween, hashStr, uid, wait, pick, reducedMotion };
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
+  /**
+   * Save a file the app made (a drawing, a backup). `data` is a data: URL or plain text.
+   * Inside the Android app the native side stores it in Pictures / Download; in a browser it downloads.
+   */
+  function saveFile(name, mime, data) {
+    const isDataUrl = /^data:[^,]*;base64,/.test(data);
+    const bridge = root.LearnKitAndroid;
+    if (bridge && bridge.saveFile) {
+      try { bridge.saveFile(name, mime, isDataUrl ? data.slice(data.indexOf(',') + 1) : utf8ToBase64(data)); } catch (e) { /* ignore */ }
+      return;
+    }
+    const href = isDataUrl ? data : URL.createObjectURL(new Blob([data], { type: mime }));
+    const a = document.createElement('a');
+    a.href = href; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    if (!isDataUrl) setTimeout(() => URL.revokeObjectURL(href), 2000);
+  }
+
+  LK.util = { h, clamp, dateStr, daysBetween, hashStr, uid, wait, pick, reducedMotion, saveFile };
 })(typeof window !== 'undefined' ? window : globalThis);

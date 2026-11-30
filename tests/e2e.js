@@ -434,6 +434,67 @@ const OUT = process.argv[3] || null;
   check(!sw2, 'no horizontal scroll in memory (10 pairs) on phone');
   await ctx.close();
 
+  // ---------------- Android app: the page and the native side meet at window.LearnKitAndroid ----------------
+  // The real bridge is Java (android/app/src/main/java/.../MainActivity.java); here a stand-in records each call.
+  console.log('Android app (simulated native bridge)');
+  const actx = await browser.newContext({ ...require('playwright').devices['Pixel 7'] });
+  await actx.addInitScript(() => {
+    const calls = (window.__bridge = []);
+    window.LearnKitAndroid = {
+      canSpeak: () => true,
+      speak: (text, lang) => { calls.push(['speak', text, lang]); },
+      stopSpeaking: () => { calls.push(['stop']); },
+      saveFile: (name, mime, b64) => { calls.push(['save', name, mime, b64]); },
+    };
+  });
+  const an = await actx.newPage();
+  const outside = [];
+  an.on('request', (r) => { if (!r.url().startsWith(BASE)) outside.push(r.url()); });
+  an.on('pageerror', (e) => errors.push('pageerror(android): ' + e.message));
+  await an.goto(BASE); // no ?nosw: the app itself must skip the offline cache
+  await an.waitForFunction(() => window.LK && LK.Store);
+  await an.evaluate(() => {
+    const p = LK.Store.newProfile('Zośka', 2, '🧑‍🚀', LK.Pet.newPet('cat', 'pink', 'Mruczek'));
+    p.pet.hatched = true; LK.Store.addProfile(p); LK.UI.go('home');
+  });
+  await an.waitForSelector('.home');
+  await an.waitForTimeout(600);
+  check(await an.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length === 0), 'Android: no offline cache is registered (the files are inside the app)');
+  check(await an.evaluate(() => document.fonts.check('600 20px Fredoka')), 'Android: the bundled Fredoka font is used');
+  const spoken = await an.evaluate(() => {
+    LK.Sound.configure({ sound: true, voice: true });
+    window.__bridge.length = 0;
+    LK.Sound.speak('Hello Zośka 🐱'); LK.Sound.stopSpeech();
+    return { calls: window.__bridge.slice(), can: LK.Sound.canSpeak() };
+  });
+  const [say1, stop1] = spoken.calls;
+  check(spoken.can && say1 && say1[0] === 'speak' && say1[1].trim() === 'Hello Zośka' && /^en/.test(say1[2]) && stop1 && stop1[0] === 'stop', 'Android: read-aloud goes to Android text-to-speech, without emoji');
+  // backup: handed over as a file, Polish letters intact
+  await an.evaluate(() => { window.__bridge.length = 0; LK.UI.go('parent'); });
+  await an.waitForSelector('.screen.parent');
+  await an.click('button:has-text("Back up progress")');
+  const bk = await an.evaluate(() => window.__bridge.find((c) => c[0] === 'save'));
+  const bkData = bk ? JSON.parse(Buffer.from(bk[3], 'base64').toString('utf8')) : null;
+  check(bk && /^learnkit-backup-[\d-]+\.json$/.test(bk[1]) && bk[2] === 'application/json' && bkData.profiles.some((x) => x.name === 'Zośka'), 'Android: the backup is saved through the app, Polish letters intact');
+  // a drawing: handed over as a PNG
+  await an.evaluate(() => { window.__bridge.length = 0; LK.UI.go('home'); });
+  await an.click('.act-card[data-act="art"]');
+  await an.waitForSelector('.art-canvas');
+  await an.click('button:has-text("Save")');
+  const pic = await an.evaluate(() => window.__bridge.find((c) => c[0] === 'save'));
+  check(pic && /\.png$/.test(pic[1]) && pic[2] === 'image/png' && pic[3].startsWith('iVBORw0KGgo'), 'Android: a drawing is saved through the app as a PNG');
+  // the back button: steps out of games and screens, and only leaves the app from home
+  await an.evaluate(() => LK.UI.go('home'));
+  await an.waitForSelector('.home');
+  check((await an.evaluate(() => LKAndroidBack())) === 'exit', 'Android back: on the home screen the app may close');
+  await an.evaluate(() => LK.UI.go('pet'));
+  check((await an.evaluate(() => LKAndroidBack())) === 'handled' && (await an.evaluate(() => LK.UI.current())) === 'home', 'Android back: another screen goes back home');
+  await an.evaluate(() => LK.games.startQuiz('math', { level: 1 }));
+  await an.waitForSelector('.q-card');
+  check((await an.evaluate(() => LKAndroidBack())) === 'handled' && !!(await an.$('.overlay')), 'Android back: in a lesson it asks before leaving');
+  check(outside.length === 0, `Android: nothing was loaded from other servers (${outside.length})`);
+  await actx.close();
+
   await browser.close();
   console.log(errors.length ? '\nFAILURES:\n' + errors.join('\n') : '\nALL E2E CHECKS PASSED');
   process.exit(errors.length ? 1 : 0);

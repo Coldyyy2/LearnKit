@@ -26,6 +26,7 @@
 - [Rewards](#-rewards)
 - [Grown-up Zone](#-grown-up-zone)
 - [On phones & tablets](#-on-phones--tablets)
+- [Android app](#-android-app)
 - [Tests](#-tests)
 - [Project structure](#-project-structure)
 
@@ -45,6 +46,8 @@ python3 -m http.server 8765   # or: npm start
 You can also double-click `index.html`, since everything works from `file://`. The one exception is installing it as an offline app, because service workers need `http(s)`.
 
 **To publish it,** upload the folder to any static host (GitHub Pages, Netlify, Vercel…). On a phone or tablet, use the browser's **Add to Home Screen** to install it as an app that works offline.
+
+**On Android** you can also install it as a real app: see [Android app](#-android-app).
 
 ---
 
@@ -260,7 +263,7 @@ A multiplication question keeps kids out. Inside:
 
 <p align="center"><img src="docs/screenshots/parent-zone.png" alt="Grown-up Zone with progress, insights and settings" width="760"></p>
 
-> 🔒 **Privacy:** all progress is stored in the browser on the device. LearnKit has no sign-up and sends no data anywhere. The page's security policy blocks all network connections from the app's code. The only thing it downloads is the Google Fonts stylesheet and its fonts, and a fallback font is used when offline.
+> 🔒 **Privacy:** all progress is stored in the browser on the device. LearnKit has no sign-up and sends no data anywhere. Everything it needs comes with the app (the Fredoka font included), so it loads nothing from other servers, and the page's security policy blocks all network connections from the app's code.
 
 ---
 
@@ -279,6 +282,50 @@ The layout adapts to any screen size and has big touch targets. It can also be u
 
 ---
 
+## 🤖 Android app
+
+LearnKit also comes as an Android app for phones and tablets with **Android 7.0 or newer**.
+
+**Installing:** copy `LearnKit-1.0.0.apk` to the device and open it. Android asks you to allow installing apps from that source (your browser or Files app). Because the app doesn't come from the Play Store, Play Protect may show a warning first.
+
+The app is a small native shell (one Java file) around the same web app, so everything above works the same:
+
+- **One copy of the code:** the web app is copied into the APK when it's built and served from inside the app.
+- **No internet permission:** Android itself keeps the app offline. WebView's Safe Browsing lookups and usage metrics are switched off, and progress is never uploaded to cloud backup.
+- **Read-aloud:** WebView has no speech API, so the app uses Android's text-to-speech, with voices installed on the device.
+- **Saving:** drawings go to *Pictures/LearnKit*, backups to *Download/LearnKit*, and *Restore backup* opens Android's file picker.
+- **Back button:** it steps out of lessons and screens, and only leaves the app from the home screen.
+- **Layout:** turning the device doesn't restart a game, and the page keeps clear of the status bar, navigation bar and keyboard.
+- **Icon:** an adaptive launcher icon, plus a single-colour version for Android 13's themed icons.
+
+### Building the APK
+
+```bash
+npm run android    # builds dist/LearnKit-<version>.apk
+```
+
+You need JDK 17 or newer and the Android SDK. Android Studio installs both; otherwise set `ANDROID_HOME`. You can also open the `android/` folder in Android Studio.
+
+**Signing:** phones only install signed apps. An update also has to be signed with the **same key** as the version already installed, or Android refuses to install it over the old one (and uninstalling first deletes the progress). Keep the key safe, and never commit it. To create a key:
+
+```bash
+keytool -genkeypair -keystore android/keystore/learnkit-release.jks -storetype PKCS12 \
+  -alias learnkit -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=LearnKit"
+```
+
+Then put its details in `android/keystore.properties`, which git ignores:
+
+```properties
+storeFile=keystore/learnkit-release.jks
+storePassword=…
+keyAlias=learnkit
+keyPassword=…
+```
+
+The `LEARNKIT_KEYSTORE`, `LEARNKIT_KEYSTORE_PASSWORD`, `LEARNKIT_KEY_ALIAS` and `LEARNKIT_KEY_PASSWORD` environment variables work too, which is handy in CI. For each new release, raise `versionCode` and `versionName` in `android/app/build.gradle.kts`.
+
+---
+
 ## 🧪 Tests
 
 ```bash
@@ -287,10 +334,12 @@ npm start              # (in another terminal) static server on :8765
 npm run e2e            # plays through the whole app in Chromium (Playwright)
 npm run screenshots    # regenerates the images in docs/screenshots/
 npm run train          # retrains Buddy Brain's neural network
+npm run android        # builds the Android app (see above)
 ```
 
 - **Unit tests:** generate over **40,000 questions** across every activity, level and language. They also check that the Polish translation covers every English key. They check that each question has exactly one correct answer among unique choices, that sums are right, that counts match the pictures, that clock times are valid, that spelling tiles contain every needed letter, and that memory decks pair up without ambiguity.
 - **Buddy Brain tests:** check the model's size and its accuracy on hand-written messages in each language. They also check 400 random sums against the real answers, column steps, word problems, spelling with Polish letters, rhymes, facts that must and must not be given, the time, safety replies (without false alarms such as *"my dad beat me at chess"*), privacy reminders, quiz scoring, and that every suggestion button leads to the right skill. A scan of the code makes sure nothing can reach the network.
+- **Android:** the end-to-end test also runs the web app with a stand-in for the Android side and checks every call between them (read-aloud, saving drawings and backups, the back button, no offline cache, nothing loaded from other servers). The Java side is checked with Android lint (`cd android && ./gradlew lintRelease`), which reports no issues.
 - **End-to-end test:** covers onboarding, every activity, the Lightning Round, Daily Quests, switching language, a full Polish playthrough, hatching, levelling up and down, hints, the number keypad, memory, feeding, the bubble game, naps, the shop, evolution, the parent gate, the time limit, persistence after reload, Art Studio, chatting with the buddy in both languages (with zero network requests) and phone layouts.
 
 ---
@@ -313,10 +362,14 @@ js/sound.js             synthesized sound effects + text-to-speech
 js/games.js             quiz engine, lightning round, memory match, art studio
 js/app.js               screens & navigation
 sw.js                   offline cache (service worker)
+fonts/                  Fredoka font (SIL Open Font License), bundled so nothing is downloaded
+android/                Android app: a Gradle project with one Java file around the web app
 manifest.webmanifest    install-to-home-screen metadata
 tests/                  unit + end-to-end tests (brain-eval.js = hand-written messages, never trained on)
 scripts/brain-data.js   training sentences for Buddy Brain (EN + PL)
 scripts/train-brain.js  trains and compresses the network → js/brain-model.js
 scripts/screenshots.js  regenerates README screenshots
+scripts/build-android.sh builds the Android APK into dist/
+scripts/android-icons.js renders the Android launcher icons from icons/icon.svg
 docs/screenshots/       images used in this README
 ```

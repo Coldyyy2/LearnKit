@@ -63,19 +63,32 @@
     try { root.speechSynthesis.onvoiceschanged = () => { Object.keys(voices).forEach((k) => delete voices[k]); }; } catch (e) { /* ignore */ }
   }
   function speak(text) {
-    if (!voiceOn || !root.speechSynthesis || !text) return;
+    if (!voiceOn || !text) return;
+    const clean = String(text).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, '');
+    const lang = (LK.i18n && LK.i18n.speechLang()) || 'en-US';
+    // Inside the Android app, Android's own text-to-speech reads aloud (WebView has no speech API).
+    if (root.LearnKitAndroid && root.LearnKitAndroid.speak) { try { root.LearnKitAndroid.speak(clean, lang); } catch (e) { /* ignore */ } return; }
+    if (!root.speechSynthesis) return;
     try {
       root.speechSynthesis.cancel();
-      const lang = (LK.i18n && LK.i18n.speechLang()) || 'en-US';
-      const u = new root.SpeechSynthesisUtterance(String(text).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, ''));
+      const u = new root.SpeechSynthesisUtterance(clean);
       if (!(lang in voices)) voices[lang] = pickVoice(lang);
       if (voices[lang]) u.voice = voices[lang];
       u.lang = lang; u.rate = 0.92; u.pitch = 1.15;
       root.speechSynthesis.speak(u);
     } catch (e) { /* ignore */ }
   }
-  function stopSpeech() { try { root.speechSynthesis && root.speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
-  const canSpeak = () => !!root.speechSynthesis;
+  function stopSpeech() {
+    try {
+      if (root.LearnKitAndroid && root.LearnKitAndroid.stopSpeaking) root.LearnKitAndroid.stopSpeaking();
+      else if (root.speechSynthesis) root.speechSynthesis.cancel();
+    } catch (e) { /* ignore */ }
+  }
+  const canSpeak = () => {
+    const b = root.LearnKitAndroid;
+    if (b && b.canSpeak) { try { return !!b.canSpeak(); } catch (e) { return false; } }
+    return !!root.speechSynthesis;
+  };
 
   LK.Sound = {
     play, speak, stopSpeech, canSpeak, unlock: ac,

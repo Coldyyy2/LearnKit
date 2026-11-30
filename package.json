@@ -8,7 +8,9 @@
     "test": "node --test tests/content.test.js tests/i18n.test.js tests/brain.test.js",
     "e2e": "node tests/e2e.js http://localhost:8765/",
     "screenshots": "node scripts/screenshots.js http://localhost:8765/",
-    "train": "node scripts/train-brain.js"
+    "train": "node scripts/train-brain.js",
+    "android": "bash scripts/build-android.sh",
+    "android:icons": "node scripts/android-icons.js"
   },
   "license": "MIT"
 }

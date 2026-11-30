@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="saved_pictures">Zapisano w folderze Pictures/LearnKit</string>
+    <string name="saved_downloads">Zapisano w folderze Download/LearnKit</string>
+    <string name="save_failed">Niestety, nie udało się zapisać pliku.</string>
+    <string name="no_voice">Brak zainstalowanego głosu (%1$s) do czytania na głos. Możesz go dodać w Ustawieniach Androida → Zamiana tekstu na mowę.</string>
+</resources>

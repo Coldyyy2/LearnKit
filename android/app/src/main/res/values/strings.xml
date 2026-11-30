@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">LearnKit</string>
+    <string name="saved_pictures">Saved in Pictures/LearnKit</string>
+    <string name="saved_downloads">Saved in Download/LearnKit</string>
+    <string name="save_failed">Sorry, the file could not be saved.</string>
+    <string name="no_voice">No %1$s voice is installed for read-aloud. You can add one in Android Settings → Text-to-speech.</string>
+</resources>

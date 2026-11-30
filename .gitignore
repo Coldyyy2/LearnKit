@@ -1,3 +1,13 @@
 node_modules/
 .DS_Store
 *.log
+
+# Android: build output, local SDK path and the signing key (never commit the key)
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore/
+android/keystore.properties
+dist/
